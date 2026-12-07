@@ -35,12 +35,19 @@ def dump(m: UserMemory) -> dict:
 
 
 def incremental(turns, twice=False):
-    m = None
+    m, seen = None, set()
     for t in turns:
-        m = apply_turn(m, t)
+        m = apply_turn(m, t, seen)
+        seen.add(t.turn_id)
         if twice:
-            m = apply_turn(m, t)
+            m = apply_turn(m, t, seen)
     return m
+
+
+def test_apply_twice_without_seen_is_idempotent_inside_window():
+    turns = by_customer(load_turns())["C001"][:5]
+    m = incremental(turns)
+    assert dump(apply_turn(m, turns[-1])) == dump(m)
 
 
 @pytest.mark.parametrize("cid", sorted(EXPECTED))
@@ -107,9 +114,9 @@ def test_build_all_from_duckdb():
     create_all(con)
     for t in load_turns():
         con.execute(
-            "insert into raw_turns (turn_id, conversation_id, customer_id, event_ts, landed_ts, channel, speaker, text_redacted)"
-            " values (?,?,?,?,?,?,?,?)",
-            [t.turn_id, t.conversation_id, t.customer_id, t.event_ts, t.landed_ts, t.channel, t.speaker, t.text_redacted],
+            "insert into raw_turns (turn_id, conversation_id, customer_id, event_ts, landed_ts, channel, speaker, text_redacted, payload_hash)"
+            " values (?,?,?,?,?,?,?,?,?)",
+            [t.turn_id, t.conversation_id, t.customer_id, t.event_ts, t.landed_ts, t.channel, t.speaker, t.text_redacted, "h" + t.turn_id],
         )
     result = build_all(con)
     assert {c: dump(m) for c, m in result.items()} == EXPECTED
@@ -143,3 +150,13 @@ def test_replayer_does_not_validate(tmp_path):
     p = tmp_path / "r.jsonl"
     p.write_text("not json\n")
     assert list(Replayer(p).lines()) == ["not json"]
+
+
+def test_batch_ignores_duplicate_turn_ids():
+    turns = by_customer(load_turns())["C001"]
+    assert dump(build_memory(turns + turns)) == EXPECTED["C001"]
+
+
+def test_batch_rejects_mixed_customers():
+    with pytest.raises(ValueError):
+        build_memory(load_turns())
