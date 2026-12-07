@@ -1,4 +1,4 @@
-# Commands for wp-exercise. `just` lists them.
+# Project commands. `just` lists them.
 db := env_var_or_default("WP_DB", "data/warehouse.duckdb")
 
 default:
