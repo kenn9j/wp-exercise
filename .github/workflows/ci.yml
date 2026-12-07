@@ -1,0 +1,23 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          python-version: "3.12"
+      - name: AGENTS.md byte budget
+        run: test $(wc -c < AGENTS.md) -le 8000
+      - run: uv sync --frozen
+      - name: pytest (coverage gate 65%)
+        run: uv run pytest
+      - name: dbt build on fixtures
+        if: hashFiles('dbt/dbt_project.yml') != ''
+        run: cd dbt && WP_DB=../data/ci.duckdb uv run dbt build --profiles-dir .

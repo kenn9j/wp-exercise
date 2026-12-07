@@ -1,0 +1,2 @@
+# Ruler distributes AGENTS.md-style instructions to each agent's config.
+default_agents = ["claude", "codex"]
