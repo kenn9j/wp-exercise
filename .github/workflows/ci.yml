@@ -13,8 +13,11 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.12"
-      - name: AGENTS.md byte budget
-        run: test $(wc -c < AGENTS.md) -le 8000
+      - name: Agent context byte budget
+        run: |
+          test $(wc -c < .ruler/AGENTS.md) -le 8000
+          test $(wc -c < .ruler/PROJECT_REFERENCE.md) -le 6000
+          test $(wc -c < AGENTS.md) -le 16000
       - run: uv sync --frozen
       - name: pytest (coverage gate 65%)
         run: uv run pytest
