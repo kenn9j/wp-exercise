@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('fct_conversation') }}
 -- The 3 fixture conversations must equal expected.json (fct_conversation).
 {% if not using_fixtures() %}
 select 1 as skipped where false

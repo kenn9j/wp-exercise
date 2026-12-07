@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('fct_turn') }}
 -- Fixture intents per turn must equal src/contract/fixtures/expected.json (fct_turn_intent).
 -- Only meaningful when the models were built from the fixtures (see macro using_fixtures).
 {% if not using_fixtures() %}

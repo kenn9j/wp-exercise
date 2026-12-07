@@ -1,3 +1,4 @@
+-- depends_on: {{ ref('user_memory') }}
 -- Both fixture user_memory rows must equal expected.json, compared as parsed JSON (structs, so
 -- key order and whitespace do not matter).
 {% if not using_fixtures() %}
