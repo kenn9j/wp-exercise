@@ -1,0 +1,15 @@
+# Ruler: .ruler/*.md are the sources; `just ruler-apply` generates the root AGENTS.md and CLAUDE.md.
+# Generated files are TRACKED so a fresh clone or a new agent session has full context at once.
+default_agents = ["codex", "claude"]
+nested = false
+
+[agents.codex]
+enabled = true
+output_path = "AGENTS.md"
+
+[agents.claude]
+enabled = true
+output_path = "CLAUDE.md"
+
+[gitignore]
+enabled = false

@@ -1,0 +1,9 @@
+turn_id,conversation_id,customer_id,event_ts,landed_ts,channel,speaker,text_redacted,payload_hash
+T001,V001,C001,2026-06-01 09:00:00,2026-06-10 00:00:00,chat,customer,"I changed jobs, so please check my loan balance.",58b7ea15197fc911c5149619ae5a2e1764f3319c31c5623aa104904d4faca322
+T002,V001,C001,2026-06-01 09:01:00,2026-06-10 00:00:00,chat,agent,"Sure, I can check your balance now.",8bde0e80f2f8d17ab5b2e90fbb5aad49c49672bd5366576e3a2c5fe439891c27
+T003,V001,C001,2026-06-01 09:05:00,2026-06-10 00:00:00,chat,customer,"I lost my job last month, call me on [PHONE].",8dcb824d1e4822be9f647f09b85ae3de8eb8a406fd4268be65d15fb2c2185a9d
+T004,V001,C001,2026-06-02 10:00:00,2026-06-10 00:00:00,phone,customer,Following up by phone about hardship options.,219d4f162a21061c1116a759d7cd905be2746eeba3981436512408cfb6608ec0
+T005,V001,C001,2026-06-02 10:02:00,2026-06-10 00:00:00,phone,agent,I have noted your hardship request for review.,ea007f42559608c4f7be5c086f626bfba3ca54d9ed66f81a50c5051040856e7a
+T006,V002,C002,2026-06-03 11:00:00,2026-06-10 00:00:00,branch,customer,Can I make an extra payment? Email [EMAIL],3e6afb41dc8426c7fa6f3044dd14a58da4f4b40f5bbe99a7e1c3a43a26f4965f
+T007,V002,C002,2026-06-03 11:03:00,2026-06-10 00:00:00,branch,agent,"Yes, an extra payment is allowed on your loan.",92f4f3608ac7edaeb8ef12c3aa6374ecd6f955c18242bc0933f05c5648bf01e4
+T008,V003,C001,2026-05-20 08:00:00,2026-06-10 00:00:00,chat,customer,What is my interest rate?,b4e0dff6859da0c11f529d5ae64b7bb7ee42ac940eaf599f4b7fdaee5ea61bf2
