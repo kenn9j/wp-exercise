@@ -1,0 +1,60 @@
+version: 2
+
+sources:
+  - name: ingest
+    description: Tables built by lane A ingest (DDL in src/contract/ddl.sql).
+    schema: main
+    tables:
+      - name: raw_turns
+
+models:
+  - name: fct_turn
+    columns:
+      - name: turn_id
+        data_tests: [unique, not_null]
+      - name: conversation_id
+        data_tests: [not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: speaker
+        data_tests:
+          - not_null
+          - accepted_values: {arguments: {values: [customer, agent]}}
+      - name: intent
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hardship, change_of_circumstances, complaint, repayment, rate, refinance, balance, other]
+      - name: event_ts
+        data_tests: [not_null]
+
+  - name: fct_conversation
+    columns:
+      - name: conversation_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests: [not_null]
+      - name: first_turn_ts
+        data_tests: [not_null]
+      - name: last_turn_ts
+        data_tests: [not_null]
+      - name: turn_count
+        data_tests: [not_null]
+      - name: latest_intent
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hardship, change_of_circumstances, complaint, repayment, rate, refinance, balance, other]
+
+  - name: user_memory
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+      - name: as_of_ts
+        data_tests: [not_null]
+      - name: recent_turns
+        data_tests: [not_null]
+      - name: history_summary
+        data_tests: [not_null]
