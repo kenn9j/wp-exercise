@@ -1,0 +1,58 @@
+{
+  "_note": "Hand-checked expected state after ingesting turns.jsonl. landed_ts and rejected_ts excluded. Rules: ../README.md",
+  "dead_letter": [
+    {"turn_id_hint": "T010", "reason": "schema_invalid"}
+  ],
+  "skipped_duplicates": 1,
+  "raw_turns_text_redacted": {
+    "T001": "I changed jobs, so please check my loan balance.",
+    "T002": "Sure, I can check your balance now.",
+    "T003": "I lost my job last month, call me on [PHONE].",
+    "T004": "Following up by phone about hardship options.",
+    "T005": "I have noted your hardship request for review.",
+    "T006": "Can I make an extra payment? Email [EMAIL]",
+    "T007": "Yes, an extra payment is allowed on your loan.",
+    "T008": "What is my interest rate?"
+  },
+  "fct_turn_intent": {
+    "T001": "change_of_circumstances",
+    "T002": "balance",
+    "T003": "hardship",
+    "T004": "hardship",
+    "T005": "hardship",
+    "T006": "repayment",
+    "T007": "repayment",
+    "T008": "rate"
+  },
+  "fct_conversation": [
+    {"conversation_id": "V001", "customer_id": "C001", "first_turn_ts": "2026-06-01T09:00:00Z", "last_turn_ts": "2026-06-02T10:02:00Z", "turn_count": 5, "latest_intent": "hardship"},
+    {"conversation_id": "V002", "customer_id": "C002", "first_turn_ts": "2026-06-03T11:00:00Z", "last_turn_ts": "2026-06-03T11:03:00Z", "turn_count": 2, "latest_intent": "repayment"},
+    {"conversation_id": "V003", "customer_id": "C001", "first_turn_ts": "2026-05-20T08:00:00Z", "last_turn_ts": "2026-05-20T08:00:00Z", "turn_count": 1, "latest_intent": "rate"}
+  ],
+  "user_memory": [
+    {
+      "customer_id": "C001",
+      "as_of_ts": "2026-06-02T10:02:00Z",
+      "recent_turns": [
+        {"turn_id": "T003", "event_ts": "2026-06-01T09:05:00Z", "channel": "chat", "speaker": "customer", "text_redacted": "I lost my job last month, call me on [PHONE]."},
+        {"turn_id": "T004", "event_ts": "2026-06-02T10:00:00Z", "channel": "phone", "speaker": "customer", "text_redacted": "Following up by phone about hardship options."},
+        {"turn_id": "T005", "event_ts": "2026-06-02T10:02:00Z", "channel": "phone", "speaker": "agent", "text_redacted": "I have noted your hardship request for review."}
+      ],
+      "history_summary": {
+        "intent_counts": {"balance": 1, "change_of_circumstances": 1, "rate": 1},
+        "key_facts": [
+          {"intent": "change_of_circumstances", "turn_id": "T001", "event_ts": "2026-06-01T09:00:00Z", "text_redacted": "I changed jobs, so please check my loan balance."}
+        ]
+      }
+    },
+    {
+      "customer_id": "C002",
+      "as_of_ts": "2026-06-03T11:03:00Z",
+      "recent_turns": [
+        {"turn_id": "T006", "event_ts": "2026-06-03T11:00:00Z", "channel": "branch", "speaker": "customer", "text_redacted": "Can I make an extra payment? Email [EMAIL]"},
+        {"turn_id": "T007", "event_ts": "2026-06-03T11:03:00Z", "channel": "branch", "speaker": "agent", "text_redacted": "Yes, an extra payment is allowed on your loan."}
+      ],
+      "history_summary": {"intent_counts": {}, "key_facts": []}
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{"turn_id":"T001","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-01T09:00:00Z","channel":"chat","speaker":"customer","text":"I changed jobs, so please check my loan balance.","schema_version":1}
+{"turn_id":"T002","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-01T09:01:00Z","channel":"chat","speaker":"agent","text":"Sure, I can check your balance now.","schema_version":1}
+{"turn_id":"T003","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-01T09:05:00Z","channel":"chat","speaker":"customer","text":"I lost my job last month, call me on 0412 345 678.","schema_version":1}
+{"turn_id":"T003","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-01T09:05:00Z","channel":"chat","speaker":"customer","text":"I lost my job last month, call me on 0412 345 678.","schema_version":1}
+{"turn_id":"T004","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-02T10:00:00Z","channel":"phone","speaker":"customer","text":"Following up by phone about hardship options.","schema_version":1}
+{"turn_id":"T005","conversation_id":"V001","customer_id":"C001","event_ts":"2026-06-02T10:02:00Z","channel":"phone","speaker":"agent","text":"I have noted your hardship request for review.","schema_version":1}
+{"turn_id":"T006","conversation_id":"V002","customer_id":"C002","event_ts":"2026-06-03T11:00:00Z","channel":"branch","speaker":"customer","text":"Can I make an extra payment? Email jo.citizen@example.com","schema_version":1}
+{"turn_id":"T007","conversation_id":"V002","customer_id":"C002","event_ts":"2026-06-03T11:03:00Z","channel":"branch","speaker":"agent","text":"Yes, an extra payment is allowed on your loan.","schema_version":1}
+{"turn_id":"T008","conversation_id":"V003","customer_id":"C001","event_ts":"2026-05-20T08:00:00Z","channel":"chat","speaker":"customer","text":"What is my interest rate?","schema_version":1}
+{"turn_id":"T010","conversation_id":"V004","event_ts":"2026-06-04T12:00:00Z","channel":"chat","speaker":"customer","text":"Missing customer id on this one.","schema_version":1}
