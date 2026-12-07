@@ -1,7 +1,7 @@
 """Lane A tests, written from src/contract (README rules 1-3, fixtures/expected.json)."""
 import hashlib
 import json
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 
 import duckdb
@@ -74,9 +74,9 @@ def test_fixture_dead_letter(con, fixture_file):
 
 
 def test_landed_ts_is_naive_utc_now(con, fixture_file):
-    before = datetime.utcnow()
+    before = datetime.now(UTC).replace(tzinfo=None)
     load(FileSource(fixture_file), con)
-    after = datetime.utcnow()
+    after = datetime.now(UTC).replace(tzinfo=None)
     for (ts,) in con.execute("select landed_ts from raw_turns").fetchall():
         assert ts.tzinfo is None
         assert before.replace(microsecond=0) <= ts <= after
