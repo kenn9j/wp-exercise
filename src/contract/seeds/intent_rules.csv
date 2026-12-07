@@ -1,0 +1,20 @@
+priority,intent,keyword
+1,hardship,hardship
+2,hardship,lost my job
+3,hardship,cannot pay
+4,hardship,reduced hours
+5,change_of_circumstances,changed jobs
+6,change_of_circumstances,new job
+7,change_of_circumstances,separated
+8,change_of_circumstances,divorce
+9,change_of_circumstances,new baby
+10,change_of_circumstances,moved house
+11,complaint,complaint
+12,complaint,unhappy
+13,complaint,not happy
+14,repayment,extra payment
+15,repayment,repayment
+16,repayment,pay off
+17,rate,interest rate
+18,refinance,refinance
+19,balance,balance

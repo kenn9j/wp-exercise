@@ -1,0 +1,39 @@
+# Project reference (current state only)
+
+> Verified as of 2026-12-08, v0.1.0 (PR 1, unmerged). Current state only: history goes to `CHANGELOG.md`,
+> reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
+
+## Version
+| Item | Value |
+|---|---|
+| Version | 0.1.0 (`pyproject.toml`) |
+| Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
+
+## What exists
+| Area | State | Where |
+|---|---|---|
+| Contract v1 | Built, tested | `src/contract/` (rules in its README) |
+| Ingest (lane A) | Planned, #12 | `src/ingest/` |
+| dbt models (lane B) | Planned, #15 | `dbt/` |
+| Replayer + compaction (lane C) | Planned, #18 | `src/memory/` |
+| Synthetic data | Planned, #8 | `src/datagen/` |
+| Integration, `just demo` | Planned, #21 | `justfile`, tests |
+| Monitors | Planned, #24 | |
+| Container + KIND | Planned, #25 | |
+
+## Key decisions (only those that constrain work outside their own area)
+| Decision | Rule |
+|---|---|
+| `docs/decisions/0001-duckdb-dbt-file-replay.md` | DuckDB + dbt-duckdb; replay file through the same `Source` protocol as batch |
+| `docs/decisions/0002-convergence-contract.md` | dbt and Python builds of `user_memory` must be equal; rules pinned in the contract |
+| `docs/decisions/0003-agent-context-and-commit-skills.md` | Edit `.ruler/` sources, never root AGENTS.md/CLAUDE.md; lanes commit with commit-quick only |
+
+## Documentation map
+| Need | Read |
+|---|---|
+| Why this exists | `docs/design/problem-statement.md` |
+| How it fits together | `docs/design/solution-design.md`, `docs/design/sequence.md` |
+| Who builds what, models | `docs/design/ai-engineering.md`, `.agents/lanes.md` |
+| Coding standards | `docs/reference/CODE_QUALITY_*.md` |
+
+If you cannot find where something lives, stop and ask Kenny; do not guess.

@@ -1,1 +1,14 @@
 internal/
+.venv/
+__pycache__/
+.pytest_cache/
+.coverage
+data/*
+!data/.gitkeep
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+*.duckdb
+*.duckdb.wal
+*.bak
+*.bak.ruler-generated
