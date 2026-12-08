@@ -36,6 +36,7 @@ ruler-apply:
 # Everything CI runs
 ci: budget test
 
-# End-to-end: batch load, replay, models (wired in PR 5)
-demo:
-    @echo "demo is wired in the integration PR (#21)"
+# End-to-end: generate data, batch load, live replay through the same path, dbt models, convergence check
+demo seed="42" delay="0":
+    uv run python -m datagen --seed {{seed}} --out data
+    uv run python -m pipeline --db {{db}} --history data/history.jsonl --replay data/replay.jsonl --delay {{delay}}
