@@ -82,12 +82,13 @@ def build_memory(turns: Iterable[RawTurn]) -> UserMemory:
     return _assemble(rows[0].customer_id, sorted(unique.values(), key=lambda i: (i[0], i[1])), {}, {})
 
 
-def apply_turn(memory: UserMemory | None, turn: RawTurn, seen: Collection[str] = ()) -> UserMemory | None:
+def apply_turn(memory: UserMemory | None, turn: RawTurn, *, seen: Collection[str]) -> UserMemory | None:
     """Incremental: return the memory after one more turn; the input is not mutated.
 
     Idempotent for a turn still in `recent_turns`. A repeat of a turn already folded into the
     summary cannot be recognised from the memory alone: that relies on upstream dedup
-    (README rule 2) or on passing the applied turn_ids as `seen`, which are skipped.
+    (README rule 2) or on passing the applied turn_ids as `seen` (required, keyword-only, so the guard is never forgotten;
+    pass `set()` only when the caller deduplicates), which are skipped.
     Returns None only when the turn is skipped and there is no memory yet.
     """
     if turn.turn_id in seen:
