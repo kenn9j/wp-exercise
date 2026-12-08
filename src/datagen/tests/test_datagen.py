@@ -126,7 +126,7 @@ def test_late_arriving_turn_is_one(generated):
     assert DEFECTS["late_arriving_turn"] == 1
 
 
-def test_out_of_order_history_is_three(generated):
+def test_out_of_order_is_three_swapped_adjacent_pairs(generated):
     history, _ = generated
     valid, _ = _split(history)
     running, out_of_order = None, 0
@@ -135,7 +135,7 @@ def test_out_of_order_history_is_three(generated):
             out_of_order += 1
         running = t.event_ts if running is None else max(running, t.event_ts)
     assert out_of_order == 3
-    assert DEFECTS["out_of_order_history_turns"] == 3
+    assert DEFECTS["out_of_order_swapped_pairs"] == 3
 
 
 def test_each_pii_kind_appears(generated):
@@ -232,7 +232,7 @@ def test_defects_json_matches_manifest(tmp_path):
         "malformed_bad_timestamp": 1,
         "malformed_unknown_speaker": 1,
         "exact_duplicate_lines": 2,
-        "out_of_order_history_turns": 3,
+        "out_of_order_swapped_pairs": 3,
         "late_arriving_turn": 1,
         "replay_turn_id_reuse": 1,
     }
