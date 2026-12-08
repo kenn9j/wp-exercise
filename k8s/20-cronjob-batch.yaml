@@ -25,10 +25,16 @@ spec:
             - name: batch
               image: localhost/wp-memory:dev
               imagePullPolicy: Never
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: [ALL]}
+                seccompProfile: {type: RuntimeDefault}
               command: ["sh", "-c"]
               args:
                 - |
                   set -e
+                  exec 9>/data/batch.lock
+                  flock -n 9 || { echo "batch already running"; exit 0; }
                   [ -f /data/batch/replay.jsonl ] || python -m datagen --seed 42 --out /data/batch
                   rm -f /data/warehouse.duckdb /data/warehouse.duckdb.wal
                   WP_DB=/data/warehouse.duckdb python -m pipeline --db /data/warehouse.duckdb \

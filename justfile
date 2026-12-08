@@ -1,7 +1,9 @@
 # Project commands. `just` lists them.
 db := env_var_or_default("WP_DB", "data/warehouse.duckdb")
-kube_context := env_var_or_default("KUBE_CONTEXT", "kind-linx")
+# The kube context is DERIVED from the kind cluster name, never taken from the environment,
+# so these recipes cannot reach a non-kind cluster.
 kind_cluster := env_var_or_default("KIND_CLUSTER", "linx")
+kube_context := "kind-" + kind_cluster
 image_ref := "localhost/wp-memory:dev"
 export KIND_EXPERIMENTAL_PROVIDER := "podman"
 
@@ -48,6 +50,11 @@ demo:
 image:
     podman build -f Containerfile -t {{image_ref}} .
 
+# Refuse to run unless the kind cluster exists (this project never creates or targets other clusters)
+_kind-guard:
+    @kind get clusters 2>/dev/null | grep -qx '{{kind_cluster}}' || (echo "kind cluster '{{kind_cluster}}' not found: create it first (these recipes never create clusters)" && exit 1)
+    @kubectl config get-contexts -o name | grep -qx '{{kube_context}}' || (echo "context {{kube_context}} missing" && exit 1)
+
 # Load the image into the existing kind cluster
 kind-load:
     podman save -o /tmp/wp-memory-dev.tar {{image_ref}}
@@ -55,8 +62,7 @@ kind-load:
     rm -f /tmp/wp-memory-dev.tar
 
 # Build, load and apply manifests (the kind cluster must already exist)
-kind-up:
-    @kind get clusters 2>/dev/null | grep -qx '{{kind_cluster}}' || (echo "kind cluster '{{kind_cluster}}' not found: create it first (this recipe never creates clusters)" && exit 1)
+kind-up: _kind-guard
     just image
     just kind-load
     kubectl --context {{kube_context}} apply -f k8s/00-namespace.yaml
@@ -64,16 +70,19 @@ kind-up:
     kubectl --context {{kube_context}} -n wp-memory rollout restart deployment/replayer
 
 # Run the batch job once from the CronJob, wait, print logs
-kind-run:
+kind-run: _kind-guard
     -kubectl --context {{kube_context}} -n wp-memory delete job batch-manual --ignore-not-found
     kubectl --context {{kube_context}} -n wp-memory create job batch-manual --from=cronjob/batch
-    kubectl --context {{kube_context}} -n wp-memory wait --for=condition=complete job/batch-manual --timeout=600s || (kubectl --context {{kube_context}} -n wp-memory logs job/batch-manual; exit 1)
+    @for i in $(seq 1 120); do \
+      s=$(kubectl --context {{kube_context}} -n wp-memory get job batch-manual -o jsonpath='{.status.succeeded}{.status.failed}'); \
+      [ -n "$s" ] && break; sleep 5; done
     kubectl --context {{kube_context}} -n wp-memory logs job/batch-manual
+    @test "$(kubectl --context {{kube_context}} -n wp-memory get job batch-manual -o jsonpath='{.status.succeeded}')" = "1" || (echo "batch-manual failed" && exit 1)
 
 # Pods in the wp-memory namespace
-kind-status:
+kind-status: _kind-guard
     kubectl --context {{kube_context}} -n wp-memory get pods
 
 # Remove only the wp-memory namespace
-kind-down:
+kind-down: _kind-guard
     kubectl --context {{kube_context}} delete namespace wp-memory

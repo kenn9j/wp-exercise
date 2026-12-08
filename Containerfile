@@ -1,7 +1,7 @@
 # Pipeline image: Python 3.12, uv-managed deps, runs as non-root. Multi-arch (arm64 ok).
-FROM python:3.12-slim
+FROM python:3.12.11-slim
 
-COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.7.21 /uv /usr/local/bin/uv
 
 RUN useradd --create-home --uid 10001 app && mkdir /app /data && chown app /app /data
 WORKDIR /app

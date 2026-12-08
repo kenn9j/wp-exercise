@@ -5,7 +5,7 @@ cluster. The recipes never create or delete clusters.
 
 ## Prerequisites
 - A kind cluster, default name `linx` (context `kind-linx`) with a default
-  StorageClass `standard`. Override with `KIND_CLUSTER=<name>` and `KUBE_CONTEXT=<ctx>`.
+  StorageClass `standard`. Override with `KIND_CLUSTER=<name>`; the kube context is always `kind-<name>` (never read from the environment).
 - podman (no docker). The justfile sets `KIND_EXPERIMENTAL_PROVIDER=podman`.
 - `kubectl`, `kind`, `just`.
 
@@ -17,7 +17,7 @@ kubeconfig context is never used or changed.
 |---|---|
 | `just image` | `podman build` of `Containerfile` into `localhost/wp-memory:dev` |
 | `just kind-load` | `podman save` to a tar, `kind load image-archive` into the cluster |
-| `just kind-up` | Checks the cluster exists, builds, loads, applies `k8s/` |
+| `just kind-up` | Checks the cluster exists, builds, loads, applies `k8s/`, restarts the replayer (it replays from scratch into a fresh `live.duckdb`) |
 | `just kind-run` | Creates Job `batch-manual` from the CronJob, waits, prints its log |
 | `just kind-status` | Pods in namespace `wp-memory` |
 | `just kind-down` | Deletes namespace `wp-memory` (and with it the PVC and data) |
