@@ -1,6 +1,8 @@
 """Lane C tests, written from the contract (README rules 4-7) before implementation."""
 import csv
+import itertools
 import json
+from datetime import datetime
 import random
 import time
 from pathlib import Path
@@ -70,7 +72,7 @@ def test_incremental_shuffled(cid, seed):
 
 
 @pytest.mark.parametrize("cid", sorted(EXPECTED))
-def test_apply_twice_is_idempotent(cid):
+def test_apply_twice_with_seen_is_idempotent(cid):
     assert dump(incremental(by_customer(load_turns())[cid], twice=True)) == EXPECTED[cid]
 
 
@@ -127,7 +129,7 @@ def test_replayer_yields_lines_in_order(tmp_path):
     p.write_text('{"a":1}\n{"a":2}\n\n{"a":3}\n')
     r = Replayer(p)
     assert isinstance(r, Source)
-    assert list(r.lines()) == ['{"a":1}', '{"a":2}', '{"a":3}']
+    assert list(r.lines()) == ['{"a":1}', '{"a":2}', "", '{"a":3}']  # blank lines pass through, ingest dead-letters them
 
 
 def test_replayer_honours_delay(tmp_path):
@@ -160,3 +162,57 @@ def test_batch_ignores_duplicate_turn_ids():
 def test_batch_rejects_mixed_customers():
     with pytest.raises(ValueError):
         build_memory(load_turns())
+
+
+def mk(tid, ts, text="hello", customer="C9", speaker="customer"):
+    return RawTurn(turn_id=tid, conversation_id="V9", customer_id=customer, event_ts=datetime.fromisoformat(ts),
+                   landed_ts=datetime(2026, 6, 10), channel="chat", speaker=speaker, text_redacted=text)
+
+
+def _orderings(turns):
+    for perm in itertools.permutations(turns):
+        yield list(perm)
+
+
+def test_equal_event_ts_ties_break_by_turn_id():
+    turns = [mk("T2", "2026-06-01 09:00:00", "I lost my job, hardship"), mk("T1", "2026-06-01 09:00:00", "my hardship"),
+             mk("T3", "2026-06-01 09:05:00"), mk("T4", "2026-06-01 09:06:00")]
+    for order in _orderings(turns):
+        for m in (build_memory(order), incremental(order)):
+            assert [r.turn_id for r in m.recent_turns] == ["T2", "T3", "T4"]
+            assert m.history_summary.key_facts[0].turn_id == "T1"
+
+
+def test_fractional_seconds_in_same_second_order_by_real_ts():
+    # real order: Z (.2s) before A (.7s); fmt_ts strings and ids would say the opposite
+    turns = [mk("A", "2026-06-01 09:00:00.700000", "hardship again"), mk("Z", "2026-06-01 09:00:00.200000", "hardship"),
+             mk("T3", "2026-06-01 09:05:00"), mk("T4", "2026-06-01 09:06:00")]
+    for order in _orderings(turns):
+        for m in (build_memory(order), incremental(order)):
+            assert [r.turn_id for r in m.recent_turns] == ["A", "T3", "T4"]
+            assert [k.turn_id for k in m.history_summary.key_facts] == ["Z"]
+
+
+def test_key_fact_latest_uses_real_ts_within_same_second():
+    turns = [mk("B", "2026-06-01 09:00:00.100000", "hardship"), mk("A", "2026-06-01 09:00:00.900000", "hardship"),
+             mk("T3", "2026-06-02 09:00:00"), mk("T4", "2026-06-02 09:01:00"), mk("T5", "2026-06-02 09:02:00")]
+    for order in _orderings(turns):
+        for m in (build_memory(order), incremental(order)):
+            assert m.history_summary.key_facts[0].turn_id == "A"
+            assert m.history_summary.intent_counts == {"hardship": 2}
+
+
+def test_batch_duplicate_turn_id_keeps_first_occurrence():
+    first, second = mk("T1", "2026-06-01 09:00:00", "first"), mk("T1", "2026-06-01 09:00:00", "second")
+    assert build_memory([first, second]).recent_turns[0].text_redacted == "first"
+    assert build_memory([second, first]).recent_turns[0].text_redacted == "second"
+
+
+def test_apply_with_seen_and_no_memory_returns_none():
+    assert apply_turn(None, mk("T1", "2026-06-01 09:00:00"), seen={"T1"}) is None
+
+
+def test_replayer_passes_whitespace_only_lines_and_utf8(tmp_path):
+    p = tmp_path / "r.jsonl"
+    p.write_bytes('x\n   \n{"t":"café"}\n'.encode("utf-8"))
+    assert list(Replayer(p).lines()) == ["x", "   ", '{"t":"café"}']
