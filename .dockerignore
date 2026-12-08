@@ -1,0 +1,14 @@
+.git
+.venv
+**/.venv
+.claude
+internal
+data
+**/data
+*.duckdb
+*.duckdb.wal
+.env*
+.coverage
+**/__pycache__
+dbt/target
+dbt/logs

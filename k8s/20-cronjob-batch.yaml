@@ -1,0 +1,50 @@
+# Batch lane: history load, replay, dbt build, convergence check.
+# Writes /data/warehouse.duckdb. DuckDB allows a single writer per file, so the
+# replayer uses its own file (/data/live.duckdb); never point two writers at one file.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: batch
+  namespace: wp-memory
+spec:
+  schedule: "*/15 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 2
+  failedJobsHistoryLimit: 2
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      template:
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+          containers:
+            - name: batch
+              image: localhost/wp-memory:dev
+              imagePullPolicy: Never
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities: {drop: [ALL]}
+                seccompProfile: {type: RuntimeDefault}
+              command: ["sh", "-c"]
+              args:
+                - |
+                  set -e
+                  exec 9>/data/batch.lock
+                  flock -w 900 9 || { echo "batch lock not acquired within 15 min"; exit 1; }
+                  [ -f /data/batch/replay.jsonl ] || python -m datagen --seed 42 --out /data/batch
+                  rm -f /data/warehouse.duckdb /data/warehouse.duckdb.wal
+                  WP_DB=/data/warehouse.duckdb python -m pipeline --db /data/warehouse.duckdb \
+                    --history /data/batch/history.jsonl --replay /data/batch/replay.jsonl
+              resources:
+                requests: {cpu: 100m, memory: 256Mi}
+                limits: {cpu: "1", memory: 768Mi}
+              volumeMounts:
+                - {name: data, mountPath: /data}
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: wp-data
