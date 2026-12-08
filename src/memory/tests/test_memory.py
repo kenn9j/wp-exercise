@@ -129,7 +129,7 @@ def test_replayer_yields_lines_in_order(tmp_path):
     p.write_text('{"a":1}\n{"a":2}\n\n{"a":3}\n')
     r = Replayer(p)
     assert isinstance(r, Source)
-    assert list(r.lines()) == ['{"a":1}', '{"a":2}', "", '{"a":3}']  # blank lines pass through, ingest dead-letters them
+    assert list(r.lines()) == ['{"a":1}', '{"a":2}', "", '{"a":3}']  # blank lines pass through, ingest ignores them
 
 
 def test_replayer_honours_delay(tmp_path):
