@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.4 — Close-out for #49: README quick start and playback deck link (2026-12-08)
+- #49 (merged before its close-out, shipped inside 0.7.3): README quick start from a bare machine (uv; `just` via `uv tool install rust-just` or `uvx`) and links to the playback deck.
+- The deck is a claude.ai artifact: readers can open it only once Kenny shares it.
+- Review: `docs/reviews/pr49-readme-quickstart.md` (late review, approve).
+
 ## 0.7.3 — Decision 0006: review process and pre-existing kind cluster (2026-12-08)
 - Records two of Kenny's calls: fallback and re-reviews by WP-Builder's reviewers, `to:reviewer` kept on for late external reviews, late findings fixed forward; KIND reuses an existing cluster and never targets another context.
 - Decision: `docs/decisions/0006-review-process-and-cluster.md`.
