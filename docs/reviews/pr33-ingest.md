@@ -27,3 +27,10 @@ All fixes are new commits from the Lane A session: 8de8d86 added the review find
 | 7 | Fixed: the BOM is stripped (`utf-8-sig`). |
 | 8 | Deferred (nit): the numbers are still redacted, only the token label differs. |
 Verified: 76 tests, 99% coverage (Lane A session); CI green on 7ea9da7. Integration check by WP-Builder on all four branches merged: no email, phone or long digit runs remain in `raw_turns` from seed-42 data.
+
+## Grace review (delta check at 9700432, 11:21)
+Reviewer: Grace (agent), measured on her own run; her full review is pinned at `a3f8f46`. **1 MUST, 0 SHOULD, 0 COULD.** She confirmed her earlier MUST (account numbers), the blank-line finding and the address and date findings are resolved.
+| # | Finding | Response |
+|---|---|---|
+| MUST 1 | The narrowed account rules left international phone numbers in clear (`+1 415 555 0132`, `+44 20 7946 0958`, `0011 61 412 345 678`), a regression from `a3f8f46`, where they were masked. | Fixed by WP-Builder: tests first (Grace's inputs plus her "unchanged" cases), then her three phone alternatives; 104 tests pass. |
+| not blocking | `PO Box 1234 Sydney` is unredacted; an IBAN keeps its last two digits. | Raised as a `deferred` issue, as Grace suggested. |
