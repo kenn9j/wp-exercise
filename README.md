@@ -41,8 +41,9 @@ Filled in by the data generator (#8).
 ## Traceability
 | Requirement | Issue | PR | Test |
 |---|---|---|---|
-| One validated, redacted path for batch and live | #12 #18 | | |
-| Compaction keeps last 3 verbatim | #18 | | |
-| Replay converges with batch | #21 | | |
+| One validated, redacted path for batch and live | #12 #18 | #33 #34 | `src/ingest/tests/`, `test_ingest_counts_match_planted_defects` |
+| Compaction keeps last 3 verbatim | #18 | #34 | `src/memory/tests/` |
+| dbt facts and memory equal the contract | #15 | #36 | `dbt/tests/` (fixtures build) |
+| Replay converges with batch | #21 | this PR | `src/pipeline/tests/test_convergence.py` |
 | Monitors: timeliness, volume, validity, uniqueness | #24 #15 | | |
 | Container and KIND manifests | #25 | | |
