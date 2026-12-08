@@ -25,3 +25,13 @@ All fixes are new commits on the branch: 7d4e9fa added the tests first, a80e122 
 | 6 | Fixed: tests for the quiet-history and replay change_of_circumstances storylines. |
 | 7 | Fixed: PR body updated. The PYTHONPATH override is kept on purpose. |
 Verified by the generator subagent: 32 tests pass, 99% coverage; defect counts unchanged (see the PR table). CI green on a80e122.
+
+## Grace review (at 862c80e, received after merge; forward fix)
+Reviewer: Grace (agent), measured on her own run. **1 MUST, 1 SHOULD, 3 COULD.** She counted the data from the files themselves and confirmed every planted defect, the storylines, determinism, and the end-to-end counts through Lane A.
+| # | Finding | Response |
+|---|---|---|
+| MUST 1 | `862c80e` edits `justfile` (WP-Builder's file), and the PR body said it did not. | The commit is WP-Builder's own (scope `integration`), so ownership held; the record was wrong. Not reverted, because `main` needs it; decision 0004 and AGENTS.md rule 8 now require such commits to be declared in the PR body. |
+| SHOULD 1 | The PR body named only Haiku and said the justfile was unchanged. | Fixed: the #35 body now names WP-Builder's commits (Opus 5.5) as well. |
+| COULD 1 | The `.gitignore` hunk is outside the lane. | `.gitignore` added to WP-Builder's files in AGENTS.md. |
+| COULD 2 | The account PII `000-000-0000` was redacted as `[PHONE]`. | Already fixed before merge (`a80e122`): `BSB 000-000 account 00000000`, redacted as `[ACCOUNT]`. |
+| COULD 3 | "3 out-of-order turns" is really 3 swapped pairs, 6 lines. | Key renamed to `out_of_order_swapped_pairs`; the README defect table names the unit. |

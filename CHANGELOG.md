@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.1 — Forward fixes: Grace's review of #35, late review of #45 (2026-12-08)
+- `data/defects.json`: key `out_of_order_history_turns` renamed `out_of_order_swapped_pairs` (3 swapped adjacent pairs, 6 lines).
+- `.gitignore` listed as WP-Builder's file; AGENTS.md rule 8 and decision 0004 (proposed, pending Kenny). Record: `docs/reviews/pr35-datagen.md`.
+- Scripts (late review of #45): kind-run keeps retrying on a transient kubectl error; kind-guard has no SIGPIPE false negative; kind-load uses `mktemp`; the justfile quotes script arguments. Record: `docs/reviews/pr45-justfile-scripts.md`.
+
 ## 0.7.0 — Answers to the independent review; submission docs (2026-12-08)
 - Monitors: a database without `raw_turns`/`dead_letter` breaches `required_tables_missing` instead of reporting ok with every check skipped.
 - Contract rule 9 and a dbt test: a conversation belongs to exactly one customer.

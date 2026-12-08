@@ -183,7 +183,7 @@ def _malformed_lines() -> list[str]:
 
 def _history_lines(rng: random.Random, events: list[dict[str, Any]]) -> list[str]:
     lines = [_line(e) for e in events]
-    swaps = sorted(rng.sample(range(20, 280, 5), DEFECTS["out_of_order_history_turns"]))
+    swaps = sorted(rng.sample(range(20, 280, 5), DEFECTS["out_of_order_swapped_pairs"]))
     for i in swaps:
         lines[i], lines[i + 1] = lines[i + 1], lines[i]
     touched = {j for i in swaps for j in (i, i + 1)}

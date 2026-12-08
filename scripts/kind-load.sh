@@ -7,7 +7,7 @@ set -euo pipefail
 
 cluster="${1:?usage: kind-load.sh <cluster> <image-ref>}"
 image="${2:?usage: kind-load.sh <cluster> <image-ref>}"
-tar=/tmp/wp-memory-dev.tar
+tar=$(mktemp -t wp-memory-dev.XXXXXX)
 
 trap 'rm -f "$tar"' EXIT
 podman save -o "$tar" "$image"
