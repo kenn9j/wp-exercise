@@ -1,6 +1,9 @@
 # Project commands. `just` lists them.
 db := env_var_or_default("WP_DB", "data/warehouse.duckdb")
 
+# Packages live under src/ (no build step): make `python -m <pkg>` work for every recipe
+export PYTHONPATH := "src"
+
 default:
     @just --list
 

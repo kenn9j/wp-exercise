@@ -51,6 +51,9 @@ flowchart TB
   RV --> WB
 ```
 
+## Code flow
+Step-by-step sequence diagrams and a debugging-by-hand table: [sequence.md](sequence.md).
+
 ## Decisions
 See `docs/decisions/INDEX.md`. Cut list (point-in-time history, LLM summariser, Grafana, cloud warehouses) goes
 into the path-to-production record.

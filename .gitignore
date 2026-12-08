@@ -12,3 +12,4 @@ dbt/dbt_packages/
 *.duckdb.wal
 *.bak
 *.bak.ruler-generated
+.claude/worktrees/
