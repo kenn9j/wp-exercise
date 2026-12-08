@@ -17,7 +17,7 @@ PII = {
     "phone": re.compile(r"\b0400 000 \d{3}\b"),
     "email": re.compile(r"\b[\w.]+@example\.com\b"),
     "address": re.compile(r"\b\d+ Example Street\b"),
-    "account": re.compile(r"\b000-000-0000\b"),
+    "account": re.compile(r"\bBSB 000-000 account 00000000\b"),
 }
 INTENTS = {"hardship", "change_of_circumstances", "complaint", "repayment", "rate",
            "refinance", "balance", "other"}
@@ -110,6 +110,7 @@ def test_replay_turn_id_reuse_is_one(generated):
     reused = [t for t in replay_valid if t.turn_id in hist_by_id and t != hist_by_id[t.turn_id]]
     assert len(reused) == 1
     assert reused[0].text != hist_by_id[reused[0].turn_id].text
+    assert reused[0].speaker == "agent"  # reuses an agent turn id, so speaker alternation holds
     assert DEFECTS["replay_turn_id_reuse"] == 1
 
 
@@ -142,6 +143,52 @@ def test_each_pii_kind_appears(generated):
     texts = [t.text for t in _split(history + replay)[0]]
     for kind, pattern in PII.items():
         assert any(pattern.search(text) for text in texts), kind
+
+
+def test_replay_has_pii_hit_on_a_replay_customer(generated):
+    _, replay = generated
+    replay_valid, _ = _split(replay)
+    hits = [t for t in replay_valid if t.speaker == "customer"
+            and any(p.search(t.text) for p in PII.values())]
+    assert hits, "no PII in replay customer turns"
+    assert any(t.customer_id == "C010" for t in hits)
+
+
+def test_quiet_customer_newest_turn_is_customer_after_long_gap(generated):
+    history, _ = generated
+    hist_valid, _ = _split(history)
+    by_customer = {}
+    for t in hist_valid:
+        by_customer.setdefault(t.customer_id, []).append(t)
+    quiet = []
+    for customer, turns in by_customer.items():
+        ordered = sorted(turns, key=lambda t: t.event_ts)
+        if len(ordered) > 1 and (ordered[-1].event_ts - ordered[-2].event_ts).days > 90:
+            quiet.append((customer, ordered[-1]))
+    assert len(quiet) == 1
+    customer, newest = quiet[0]
+    assert newest.speaker == "customer"
+
+
+def test_replay_change_of_circumstances_for_history_customer(generated):
+    history, replay = generated
+    hist_customers = {t.customer_id for t in _split(history)[0]}
+    replay_valid, _ = _split(replay)
+    hits = [t for t in replay_valid if t.customer_id in hist_customers
+            and t.speaker == "customer" and classify(t.text) == "change_of_circumstances"]
+    assert hits
+
+
+def test_replay_c001_continues_v001_on_history_channel(generated):
+    history, replay = generated
+    hist_valid, _ = _split(history)
+    v001_channels = {t.channel for t in hist_valid if t.conversation_id == "V001"}
+    assert len(v001_channels) == 1
+    replay_valid, _ = _split(replay)
+    c001 = [t for t in replay_valid if t.customer_id == "C001"]
+    assert c001
+    assert {t.conversation_id for t in c001} == {"V001"}
+    assert {t.channel for t in c001} == v001_channels
 
 
 def test_storylines_exist(generated):
