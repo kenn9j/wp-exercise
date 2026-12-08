@@ -65,6 +65,7 @@ Production gaps (identity ownership, replay recovery, retention, incident eviden
 ## Documentation
 | Doc | What it covers |
 |---|---|
+| [Playback deck](https://claude.ai/artifact/QAke6tmWW2qcTDHcLxhx7E) | 18 slides: problem, architecture, agents, timeline, demo, reviews, challenges, path to production |
 | [Problem statement](docs/design/problem-statement.md) | Business problem, why it matters in a regulated bank |
 | [Solution design](docs/design/solution-design.md), [sequence diagrams](docs/design/sequence.md) | Data flow, memory compaction, debugging by hand |
 | [AI engineering and prerequisites](docs/design/ai-engineering.md) | How agents built it, the human gate |
