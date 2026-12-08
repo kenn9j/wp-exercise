@@ -39,17 +39,17 @@ def dump(m: UserMemory) -> dict:
 def incremental(turns, twice=False):
     m, seen = None, set()
     for t in turns:
-        m = apply_turn(m, t, seen)
+        m = apply_turn(m, t, seen=seen)
         seen.add(t.turn_id)
         if twice:
-            m = apply_turn(m, t, seen)
+            m = apply_turn(m, t, seen=seen)
     return m
 
 
 def test_apply_twice_without_seen_is_idempotent_inside_window():
     turns = by_customer(load_turns())["C001"][:5]
     m = incremental(turns)
-    assert dump(apply_turn(m, turns[-1])) == dump(m)
+    assert dump(apply_turn(m, turns[-1], seen=set())) == dump(m)
 
 
 @pytest.mark.parametrize("cid", sorted(EXPECTED))
@@ -80,7 +80,7 @@ def test_apply_returns_new_object_and_does_not_mutate():
     turns = by_customer(load_turns())["C001"]
     m = incremental(turns[:3])
     before = dump(m)
-    m2 = apply_turn(m, turns[3])
+    m2 = apply_turn(m, turns[3], seen=set())
     assert dump(m) == before and m2 is not m
 
 
@@ -88,7 +88,7 @@ def test_late_turn_older_than_window_goes_to_summary():
     turns = by_customer(load_turns())["C001"]
     late = next(t for t in turns if t.turn_id == "T008")
     rest = [t for t in turns if t is not late]
-    m = apply_turn(incremental(rest), late)
+    m = apply_turn(incremental(rest), late, seen=set())
     assert [r.turn_id for r in m.recent_turns] == ["T003", "T004", "T005"]
     assert m.history_summary.intent_counts["rate"] == 1
 
@@ -97,7 +97,7 @@ def test_wrong_customer_rejected():
     t = by_customer(load_turns())
     m = incremental(t["C001"])
     with pytest.raises(ValueError):
-        apply_turn(m, t["C002"][0])
+        apply_turn(m, t["C002"][0], seen=set())
 
 
 def test_empty_batch_rejected():
@@ -222,7 +222,7 @@ def test_apply_turn_on_plain_user_memory_without_private_ts():
     turns = by_customer(load_turns())["C001"]
     plain = UserMemory(**EXPECTED["C001"])
     late = next(t for t in turns if t.turn_id == "T008")
-    m = apply_turn(plain, late)  # falls back to parsing the rendered timestamps
+    m = apply_turn(plain, late, seen=set())  # falls back to parsing the rendered timestamps
     assert [r.turn_id for r in m.recent_turns] == ["T003", "T004", "T005"]
     assert m.history_summary.intent_counts["rate"] == 2  # not deduped: already folded, no seen given
 
@@ -237,5 +237,13 @@ def test_exactly_three_turns_have_empty_summary():
 def test_folded_turn_reapplied_without_seen_double_counts():
     """Documents the known limit: UserMemory cannot tell a folded turn was already counted."""
     turns = by_customer(load_turns())["C001"]
-    again = apply_turn(incremental(turns), next(t for t in turns if t.turn_id == "T001"))
+    again = apply_turn(incremental(turns), next(t for t in turns if t.turn_id == "T001"), seen=set())
     assert again.history_summary.intent_counts["change_of_circumstances"] == 2
+
+
+def test_seen_is_required_keyword_only():
+    t = mk("T1", "2026-06-01 09:00:00")
+    with pytest.raises(TypeError):
+        apply_turn(None, t)
+    with pytest.raises(TypeError):
+        apply_turn(None, t, set())
