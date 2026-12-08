@@ -14,7 +14,7 @@ kc=(kubectl --context "$context" -n wp-memory)
 "${kc[@]}" create job batch-manual --from=cronjob/batch
 
 for _ in $(seq 1 120); do
-  state=$("${kc[@]}" get job batch-manual -o jsonpath='{.status.succeeded}{.status.failed}')
+  state=$("${kc[@]}" get job batch-manual -o jsonpath='{.status.succeeded}{.status.failed}' 2>/dev/null || true)
   [ -n "$state" ] && break
   sleep 5
 done
