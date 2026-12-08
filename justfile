@@ -40,6 +40,10 @@ gen seed="42":
 demo seed="42" delay="0":
     scripts/demo.sh {{quote(seed)}} {{quote(delay)}} {{quote(db)}}
 
+# Data-quality monitors once, as JSON (status ok / breach / error)
+monitors db=db:
+    uv run python -m monitors --db {{quote(db)}} --once
+
 # --- agent context ---
 
 # Agent context size budgets: AGENTS source <= 8000 bytes, PROJECT_REFERENCE <= 6000, generated AGENTS.md <= 16000
