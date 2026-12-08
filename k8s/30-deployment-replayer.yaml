@@ -1,0 +1,46 @@
+# Live lane: replays the replay file line by line (2 s delay) through the same ingest
+# into its OWN DuckDB file, then sleeps so the pod stays Running (and does not rerun).
+# Single-writer limitation: DuckDB permits one writer process per file, so this file
+# must never be shared with the batch CronJob. Replicas must stay at 1 (Recreate).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: replayer
+  namespace: wp-memory
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: replayer}
+  template:
+    metadata:
+      labels: {app: replayer}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: replayer
+          image: localhost/wp-memory:dev
+          imagePullPolicy: Never
+          command: ["sh", "-c"]
+          args:
+            - |
+              set -e
+              [ -f /data/live/replay.jsonl ] || python -m datagen --seed 42 --out /data/live
+              rm -f /data/live.duckdb /data/live.duckdb.wal
+              WP_DB=/data/live.duckdb python -m pipeline --db /data/live.duckdb \
+                --history /data/live/history.jsonl --replay /data/live/replay.jsonl --delay 2
+              echo "replay finished; sleeping"
+              exec sleep infinity
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: wp-data
