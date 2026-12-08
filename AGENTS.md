@@ -55,13 +55,13 @@ each with a reason and whether it can be deferred.
 
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.1.0 (PR 1, unmerged). Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.2.0. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.1.0 (`pyproject.toml`) |
+| Version | 0.2.0 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists
@@ -71,7 +71,7 @@ each with a reason and whether it can be deferred.
 | Ingest (lane A) | Planned, #12 | `src/ingest/` |
 | dbt models (lane B) | Planned, #15 | `dbt/` |
 | Replayer + compaction (lane C) | Planned, #18 | `src/memory/` |
-| Synthetic data | Planned, #8 | `src/datagen/` |
+| Synthetic data | Built (#8): `just gen` writes `data/history.jsonl`, `replay.jsonl`, `defects.json` | `src/datagen/` |
 | Integration, `just demo` | Planned, #21 | `justfile`, tests |
 | Monitors | Planned, #24 | |
 | Container + KIND | Planned, #25 | |
