@@ -50,7 +50,7 @@ def ingest_and_compact(con: duckdb.DuckDBPyConnection, sources) -> RunResult:
                 continue
             turn = _landed_turn(con, line)
             s = seen.setdefault(turn.customer_id, set())
-            result.memories[turn.customer_id] = apply_turn(result.memories.get(turn.customer_id), turn, s)
+            result.memories[turn.customer_id] = apply_turn(result.memories.get(turn.customer_id), turn, seen=s)
             s.add(turn.turn_id)
     return result
 
