@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.5 — Decisions 0004 and 0005 decided (2026-12-08)
+- 0004 (WP-Builder commits on lane branches, declared) and 0005 (path to production) moved from draft to decided by Kenny; AGENTS.md rule 8 is no longer marked proposed.
+- Decisions: `docs/decisions/0004-integrator-commits-on-lane-branches.md`, `docs/decisions/0005-path-to-production.md`.
+
 ## 0.7.4 — Close-out for #49: README quick start and playback deck link (2026-12-08)
 - #49 (merged before its close-out, shipped inside 0.7.3): README quick start from a bare machine (uv; `just` via `uv tool install rust-just` or `uvx`) and links to the playback deck.
 - The deck is a claude.ai artifact: readers can open it only once Kenny shares it.
