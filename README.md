@@ -15,9 +15,9 @@ just demo      # generate seed-42 data, batch load, live replay, dbt, convergenc
 ```
 Expected `just demo` output (seed 42):
 ```
-ingest: history landed 300, skipped 2, dead_lettered 3; replay landed 24, dead_lettered 1
+ingest: {'file:history.jsonl:dead_lettered': 3, 'file:history.jsonl:landed': 300, 'file:history.jsonl:skipped': 2, 'replay:dead_lettered': 1, 'replay:landed': 24}
 dead_letter: [('schema_invalid', 3), ('turn_id_conflict', 1)]
-dbt: PASS=32 WARN=3 ERROR=0
+Done. PASS=32 WARN=3 ERROR=0 SKIP=0 NO-OP=0 REUSED=0 TOTAL=35
 convergence: 10 customers, 0 differences
 ```
 **The 3 dbt warnings are expected.** Three tests compare the models with the 10 hand-checked fixture rows
@@ -52,7 +52,7 @@ The memory is identical whether built turn by turn in Python or in batch by dbt 
 | Control | State |
 |---|---|
 | Schema validation, redaction before any write, idempotent ingest | Enforced in code and tests |
-| dbt tests, including one customer per conversation (contract rule 9) | Enforced in CI |
+| dbt tests, including one customer per conversation (contract rule 9) | Run in CI on fixtures and in `just demo` on generated data (no negative fixture yet) |
 | Convergence of Python and dbt memory | Enforced in CI (`src/pipeline/tests/test_convergence.py`) |
 | Secret scan (gitleaks) | **Advisory**: `main` is not branch-protected, so a red scan does not block a merge |
 | Monitors | Report and expose metrics; nothing pages |
@@ -75,7 +75,7 @@ Production gaps (identity ownership, replay recovery, retention, incident eviden
 
 ## Pre-clock work
 About 30 minutes of framing with Claude before 10:00: problem statement, architecture, issue plan and the
-orchestrator prompt. No solution code was written before the clock.
+orchestrator prompt. No solution code was written before the build started.
 
 ## Agents used
 | Agent | Model | Did |
@@ -88,7 +88,7 @@ orchestrator prompt. No solution code was written before the clock.
 | Grace (external reviewer agent) | her own models | Reviews of #33, #35, #36, #41 |
 | Justfile refactor session | claude-sonnet-5-5 | `scripts/` (#45) |
 
-## Decisions Kenny made (for the walkthrough)
+## Human decisions (Kenny)
 - Required design approval before issues; it came after the issues were created, and the issues were kept.
 - Merged the docs (#31) before the contract, and asked for sequence diagrams for debugging by hand.
 - Moved agent context into `.ruler/` with a project reference and commit skills, overriding the prep plan.
