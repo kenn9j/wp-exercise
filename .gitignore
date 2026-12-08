@@ -13,3 +13,20 @@ dbt/dbt_packages/
 *.bak
 *.bak.ruler-generated
 .claude/worktrees/
+# never commit credentials (public repo). Not a control (git add -f bypasses it): the CI gitleaks scan is.
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+*kubeconfig*
+.kube/
+*credentials*.json
+service-account*.json
+.netrc
+.npmrc
+.pypirc
