@@ -9,7 +9,8 @@ freshness check (now minus the latest landed_ts) is the operational signal; it h
 
 Volume counts rows landed within a window (default 24 h), so it reflects current ingest rather than history.
 
-A monitor whose table is missing is skipped (status "skipped", value None), not an error. Each evaluation
+A monitor whose table is missing is skipped (status "skipped", value None), not an error; but the
+monitor `required_tables_missing` breaches when raw_turns or dead_letter is absent, so an empty DB is never "ok". Each evaluation
 that reaches DuckDB but finds a table absent reports skipped for that monitor only.
 
 Thresholds come from the environment (see Thresholds.from_env):
@@ -125,6 +126,9 @@ def evaluate(con: duckdb.DuckDBPyConnection, thresholds: Thresholds | None = Non
     t = Thresholds.from_env() if thresholds is None else thresholds
     clock = _utc_now() if now is None else now
     results: list[MonitorResult] = []
+    # Required tables: a database without them is unhealthy, not "ok with everything skipped".
+    missing = sum(not _table_exists(con, t_) for t_ in ("raw_turns", "dead_letter"))
+    results.append(_result("required_tables_missing", float(missing), 0.0, missing > 0))
 
     if _table_exists(con, "raw_turns"):
         results += _volume(con, t, clock)
