@@ -147,6 +147,7 @@ def _loose_db() -> duckdb.DuckDBPyConnection:
     """raw_turns without PRIMARY KEY or NOT NULL, as a dbt-built or hand-loaded table could be."""
     c = duckdb.connect(":memory:")
     c.execute(f"CREATE TABLE raw_turns AS SELECT * FROM read_csv('{FIXTURE}', header=true, types={CSV_TYPES})")
+    c.execute("CREATE TABLE dead_letter (payload_hash VARCHAR, reason VARCHAR, rejected_ts TIMESTAMP)")
     return c
 
 
