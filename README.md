@@ -12,6 +12,7 @@ memory as loading in batch; quality is monitored against thresholds. All data is
 just setup     # install
 just test      # pytest, 65% coverage gate (about 226 tests)
 just demo      # generate seed-42 data, batch load, live replay, dbt, convergence check
+just monitors  # data-quality monitors on the demo database (JSON)
 ```
 Expected `just demo` output (seed 42):
 ```
@@ -43,7 +44,7 @@ The memory is identical whether built turn by turn in Python or in batch by dbt 
 - A replay turn reusing a history `turn_id` with different text is **dead-lettered** as `turn_id_conflict`;
   the first landed turn wins. The dead letter keeps a hash and a reason, never the payload.
 - Three malformed lines (missing customer_id, impossible date, unknown speaker) are dead-lettered as `schema_invalid`.
-- An operator can tell when checks did not run: `python -m monitors --db <file> --once` on an empty or wrong
+- An operator can tell when checks did not run: `just monitors <file>` (default `data/warehouse.duckdb`) on an empty or wrong
   database reports `breach: required_tables_missing` (it does not report ok). On the demo database it reports
   `breach: timeliness_p95_s`, which is expected: the synthetic history is months old, so event-to-landing lag
   measures data age. Live latency is `wp_freshness_seconds`.

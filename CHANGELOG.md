@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.2 — Lanes and models as run (2026-12-08)
+- `.agents/lanes.md` records the model each piece of work actually ran on (container work ran on Sonnet, planned Haiku), plus the reviewers, the refactor session and the deck.
+- `just monitors [db]`: the README's monitor command failed from a fresh clone (`No module named monitors`, no `src/` on the path); the recipe applies the justfile's PYTHONPATH.
+- Verified: fresh clone of main at 33a71dd: `just setup`, `just test` (228 passed), `just demo` (dbt PASS=32 WARN=3 ERROR=0, convergence 10 customers, 0 differences).
+
 ## 0.7.1 — Forward fixes: Grace's review of #35, late review of #45 (2026-12-08)
 - `data/defects.json`: key `out_of_order_history_turns` renamed `out_of_order_swapped_pairs` (3 swapped adjacent pairs, 6 lines).
 - `.gitignore` listed as WP-Builder's file; AGENTS.md rule 8 and decision 0004 (proposed, pending Kenny). Record: `docs/reviews/pr35-datagen.md`.
