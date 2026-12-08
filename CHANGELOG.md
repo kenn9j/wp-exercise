@@ -5,8 +5,8 @@ Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged 
 ## 0.3.0 — Ingest: validate, redact, dead letter, idempotent sink (2026-12-08)
 - `src/ingest/`: `FileSource`; `ingest_line` and `load` share one path for batch and replay. Results are landed, skipped (exact duplicate), dead_lettered (invalid_json, schema_invalid, turn_id_conflict) or ignored (blank line).
 - Redaction of phone, email, address and account numbers before any write; dates and amounts are kept.
-- Review: fallback reviewer subagent, 8 findings, 7 fixed, 1 nit deferred (`docs/reviews/pr33-ingest.md`).
-- Verified: 76 tests, 99% coverage; CI green.
+- Review: fallback reviewer subagent, 8 findings, 7 fixed, 1 nit deferred; Grace, 1 MUST (international phone numbers), fixed; PO Box and IBAN deferred (#42). Record in `docs/reviews/pr33-ingest.md`.
+- Verified: 104 tests, 99% coverage; CI green.
 
 ## 0.2.0 — Synthetic data generator (2026-12-08)
 - `src/datagen/`: seeded, byte-reproducible history (305 lines, 300 valid turns, 10 customers, 30 conversations, six months) and replay (25 lines, 3 storylines) with planted defects listed in `data/defects.json`.
