@@ -2,7 +2,7 @@
 
 ## Quick start
 Prerequisites: `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches Python 3.11+
-and every dependency (DuckDB, dbt) itself. No accounts, secrets or network services are needed.
+and every dependency (DuckDB, dbt) itself. No accounts or secrets; the network is used only to download packages.
 ```
 curl -LsSf https://astral.sh/uv/install.sh | sh      # skip if uv is installed
 git clone https://github.com/kenn9j/wp-exercise.git && cd wp-exercise
