@@ -1,6 +1,6 @@
 [project]
 name = "wp-exercise"
-version = "0.6.0"
+version = "0.7.0"
 description = "Per-customer conversation memory: validated, redacted, compacted, auditable."
 requires-python = ">=3.11"
 dependencies = [

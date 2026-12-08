@@ -2,6 +2,12 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.0 — Answers to the independent review; submission docs (2026-12-08)
+- Monitors: a database without `raw_turns`/`dead_letter` breaches `required_tables_missing` instead of reporting ok with every check skipped.
+- Contract rule 9 and a dbt test: a conversation belongs to exactly one customer.
+- README for submission: commands and expected output, the 3 expected dbt warnings, customer and failure stories, enforced vs advisory controls, agents used, Kenny's decisions, traceability. Decision 0005 (draft): path to production and the gaps an incident reviewer would ask about. `docs/war-stories.md`.
+- Verified: 226 tests, 96.8% coverage; dbt fixtures PASS=35; `just demo` convergence 10 customers, 0 differences.
+
 ## 0.6.0 — Monitors as metrics, container and KIND (2026-12-08)
 - `src/monitors/` (#39): timeliness (on historical synthetic data this measures data age, so a breach is expected), freshness, volume landed in a window, validity by reason, uniqueness, completeness. Thresholds come from env, validated at startup. `python -m monitors --once` (exit 2 when evaluation fails) or `--serve` `/metrics` with `wp_monitor_up`. #39 merged before its close-out commit, so its entry and review record (`docs/reviews/pr39-monitors.md`) land here.
 - Container and KIND (#40): `Containerfile` (non-root, pinned base images), `k8s/` (namespace `wp-memory`, PVC, batch CronJob with a lock, replayer Deployment on its own DuckDB file), `just image|kind-up|kind-run|kind-status|kind-down`. The kube context is derived from the kind cluster name, never from the environment. `docs/operations/kind.md`.
