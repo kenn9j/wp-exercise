@@ -1,19 +1,19 @@
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.2.0. Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.3.0. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.2.0 (`pyproject.toml`) |
+| Version | 0.3.0 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists
 | Area | State | Where |
 |---|---|---|
 | Contract v1 | Built, tested | `src/contract/` (rules in its README) |
-| Ingest (lane A) | Planned, #12 | `src/ingest/` |
+| Ingest (lane A) | Built (#12): `ingest_line` per line, `load` per source; blank lines ignored | `src/ingest/` |
 | dbt models (lane B) | Planned, #15 | `dbt/` |
 | Replayer + compaction (lane C) | Planned, #18 | `src/memory/` |
 | Synthetic data | Built (#8): `just gen` writes `data/history.jsonl`, `replay.jsonl`, `defects.json` | `src/datagen/` |
