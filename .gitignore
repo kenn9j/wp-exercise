@@ -13,3 +13,11 @@ dbt/dbt_packages/
 *.bak
 *.bak.ruler-generated
 .claude/worktrees/
+# never commit credentials (public repo)
+.env
+.env.*
+*.pem
+*.key
+*kubeconfig*
+.kube/
+credentials*.json
