@@ -61,9 +61,10 @@ def render(results: list[MonitorResult] | None = None, error: EvaluationError | 
     breach = Gauge("wp_monitor_breach", "1 when the monitor is in breach, else 0", ["monitor"], registry=registry)
     lag = Gauge("wp_lag_seconds", "landed_ts minus event_ts in seconds", ["quantile"], registry=registry)
     dead = Gauge("wp_dead_letter_total", "Dead letters by reason", ["reason"], registry=registry)
-    rows = Gauge("wp_raw_turns_total", "Rows in raw_turns", registry=registry)
-    freshness = Gauge("wp_freshness_seconds", "now minus the latest landed_ts, in seconds", registry=registry)
 
+    # Unlabelled gauges are created only when their monitor produced a value: an unlabelled gauge always
+    # exports a sample, so creating it up front would export 0.0 for a skipped monitor.
+    rows = freshness = None
     for result in results:
         if result.status == "skipped":
             continue
@@ -74,8 +75,13 @@ def render(results: list[MonitorResult] | None = None, error: EvaluationError | 
         if "reason" in result.labels:
             dead.labels(reason=result.labels["reason"]).set(result.value)
         if result.name == "raw_turns_rows":
+            if rows is None:
+                rows = Gauge("wp_raw_turns_total", "Rows in raw_turns", registry=registry)
             rows.set(result.value)
         if result.name == "freshness_s":
+            if freshness is None:
+                freshness = Gauge("wp_freshness_seconds", "now minus the latest landed_ts, in seconds",
+                                  registry=registry)
             freshness.set(result.value)
     return registry
 

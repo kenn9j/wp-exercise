@@ -105,7 +105,9 @@ def _utc_now() -> datetime:
 
 
 def _table_exists(con: duckdb.DuckDBPyConnection, table: str) -> bool:
-    count = con.execute("SELECT count(*) FROM information_schema.tables WHERE table_name = ?", [table]).fetchone()[0]
+    count = con.execute(
+        "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'main' AND table_name = ?", [table]
+    ).fetchone()[0]
     return count > 0
 
 
