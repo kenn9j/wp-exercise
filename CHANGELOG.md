@@ -2,6 +2,10 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.7.3 — Decision 0006: review process and pre-existing kind cluster (2026-12-08)
+- Records two of Kenny's calls: fallback and re-reviews by WP-Builder's reviewers, `to:reviewer` kept on for late external reviews, late findings fixed forward; KIND reuses an existing cluster and never targets another context.
+- Decision: `docs/decisions/0006-review-process-and-cluster.md`.
+
 ## 0.7.2 — Lanes and models as run (2026-12-08)
 - `.agents/lanes.md` records the model each piece of work actually ran on (container work ran on Sonnet, planned Haiku), plus the reviewers, the refactor session and the deck.
 - `just monitors [db]`: the README's monitor command failed from a fresh clone (`No module named monitors`, no `src/` on the path); the recipe applies the justfile's PYTHONPATH.
