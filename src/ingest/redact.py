@@ -26,10 +26,13 @@ _RULES: list[tuple[re.Pattern[str], str]] = [
         ),
         "[ACCOUNT]",
     ),
-    # phone (AU formats); not part of a date or time
+    # phone: AU formats, +CC international, 00 international prefix, 3-3-4; not part of a date or time
     (
         re.compile(
             r"(?<![\w+/$.-])(?:\+61[\s-]?\(?0?\)?\d(?:[\s-]?\d){8}"
+            r"|\+[1-9]\d?\d?[\s-]?(?:\(\d{1,4}\)[\s-]?)?\d(?:[\s-]?\d){6,11}"
+            r"|00[1-9]\d?\d?[\s-]?\d(?:[\s-]?\d){6,11}"
+            r"|\d{3}[ -]\d{3}[ -]\d{4}"
             r"|\(0\d\)[\s-]?\d{4}[\s-]?\d{4}"
             r"|0\d(?:[\s-]?\d){8})(?![\d:/])"
         ),
