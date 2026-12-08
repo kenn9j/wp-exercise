@@ -10,5 +10,5 @@ class FileSource:
         self.name = f"file:{self.path.name}"
 
     def lines(self) -> Iterator[str]:
-        with self.path.open(encoding="utf-8") as f:
+        with self.path.open(encoding="utf-8-sig", errors="surrogateescape") as f:
             yield from f

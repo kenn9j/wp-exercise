@@ -12,7 +12,7 @@ from contract.events import TurnEvent
 from contract.source import Source
 from ingest.redact import redact
 
-Result = Literal["landed", "skipped", "dead_lettered"]
+Result = Literal["landed", "skipped", "dead_lettered", "ignored"]
 
 
 @dataclass(frozen=True)
@@ -37,10 +37,15 @@ def _dead_letter(con: duckdb.DuckDBPyConnection, payload_hash: str, reason: str)
 def ingest_line(line: str, con: duckdb.DuckDBPyConnection) -> Result:
     """Validate, redact and land one raw line. Safe to call per line (replayer) or per file."""
     stripped = line.strip()
-    payload_hash = hashlib.sha256(stripped.encode()).hexdigest()
+    if not stripped:
+        return "ignored"
+    # FileSource decodes with surrogateescape, so undecodable bytes round-trip to the raw bytes.
+    raw_bytes = stripped.encode("utf-8", errors="surrogateescape")
+    payload_hash = hashlib.sha256(raw_bytes).hexdigest()
     try:
+        raw_bytes.decode("utf-8")
         raw = json.loads(stripped)
-    except json.JSONDecodeError:
+    except (ValueError, RecursionError):  # bad UTF-8, bad JSON, int too large
         return _dead_letter(con, payload_hash, "invalid_json")
     try:
         ev = TurnEvent.model_validate(raw)
@@ -69,8 +74,6 @@ def ingest_line(line: str, con: duckdb.DuckDBPyConnection) -> Result:
 def load(source: Source, con: duckdb.DuckDBPyConnection) -> LoadCounts:
     landed = skipped = dead = 0
     for line in source.lines():
-        if not line.strip():
-            continue
         match ingest_line(line, con):
             case "landed":
                 landed += 1
@@ -78,4 +81,6 @@ def load(source: Source, con: duckdb.DuckDBPyConnection) -> LoadCounts:
                 skipped += 1
             case "dead_lettered":
                 dead += 1
+            case "ignored":
+                pass
     return LoadCounts(landed, skipped, dead)
