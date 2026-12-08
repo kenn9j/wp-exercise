@@ -28,9 +28,9 @@ Tests live in your own directory (`src/<pkg>/tests/`, `dbt/tests/`).
 3. Text is redacted before any write. No real personal data anywhere.
 4. Never merge to `main`, force-push, or close issues by hand. Kenny merges.
 5. One PR per issue group. Version bump is WP-Builder's last commit on each PR.
-8. WP-Builder may commit its own files onto a lane branch; such commits use scope `integration` or `release`, and the PR body's "Agent and model" and "Rejected or corrected" must say so.
 6. No new scope. New ideas go to the board labelled `deferred`.
 7. Every PR body: intent, agent and model used, how verified, what was rejected or corrected.
+8. (Proposed, pending Kenny: decision 0004.) WP-Builder may commit its own files onto a lane branch, never a file inside `src/<pkg>/` or `dbt/`; such commits use scope `integration` or `release`, and the PR body's "Agent and model" and "Rejected or corrected" must say so.
 
 ## Commits, decisions, versioning
 - Mid-work checkpoints: skill `commit-quick` (conventional commit, no bump, no docs).

@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+
+## Unreleased on `fix-grace-review-35` — Forward fix for Grace's review of #35 (2026-12-08)
+- `data/defects.json`: key `out_of_order_history_turns` renamed `out_of_order_swapped_pairs` (3 swapped adjacent pairs, 6 lines).
+- README planted-defects table; `.gitignore` listed as WP-Builder's file; AGENTS.md rule 8 and decision 0004 (proposed, pending Kenny).
+- Not a release yet: version and title set at the bump when this PR is next to merge.
 ## 0.2.0 — Synthetic data generator (2026-12-08)
 - `src/datagen/`: seeded, byte-reproducible history (305 lines, 300 valid turns, 10 customers, 30 conversations, six months) and replay (25 lines, 3 storylines) with planted defects listed in `data/defects.json`.
 - `justfile`: `src/` on PYTHONPATH so `just gen` works.
