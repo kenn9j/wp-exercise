@@ -225,3 +225,17 @@ def test_apply_turn_on_plain_user_memory_without_private_ts():
     m = apply_turn(plain, late)  # falls back to parsing the rendered timestamps
     assert [r.turn_id for r in m.recent_turns] == ["T003", "T004", "T005"]
     assert m.history_summary.intent_counts["rate"] == 2  # not deduped: already folded, no seen given
+
+
+def test_exactly_three_turns_have_empty_summary():
+    turns = [mk(f"T{n}", f"2026-06-01 09:0{n}:00", "I lost my job") for n in (1, 2, 3)]
+    for m in (build_memory(turns), incremental(turns)):
+        assert m.history_summary.intent_counts == {} and m.history_summary.key_facts == []
+        assert [r.turn_id for r in m.recent_turns] == ["T1", "T2", "T3"]
+
+
+def test_folded_turn_reapplied_without_seen_double_counts():
+    """Documents the known limit: UserMemory cannot tell a folded turn was already counted."""
+    turns = by_customer(load_turns())["C001"]
+    again = apply_turn(incremental(turns), next(t for t in turns if t.turn_id == "T001"))
+    assert again.history_summary.intent_counts["change_of_circumstances"] == 2
