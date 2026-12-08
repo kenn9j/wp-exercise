@@ -1,0 +1,41 @@
+name: wp_memory
+version: "0.1.0"
+config-version: 2
+profile: wp_memory
+
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+# Intent rules and fixtures are read from the contract directly; nothing is copied.
+seed-paths: ["../src/contract/seeds", "../src/contract/fixtures", "seeds"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+vars:
+  # real (default): read main.raw_turns, fail loudly if absent. fixtures: contract fixtures (opt-in, CI).
+  raw_turns_source: real
+  fact_intents: [change_of_circumstances, complaint, hardship]
+  recent_window: 3
+
+seeds:
+  wp_memory:
+    intent_edge_cases:
+      +column_types: {text: varchar, expected_intent: varchar}
+    intent_rules:
+      +column_types: {priority: integer, intent: varchar, keyword: varchar}
+    raw_turns:
+      +schema: fixtures
+      +column_types:
+        turn_id: varchar
+        conversation_id: varchar
+        customer_id: varchar
+        event_ts: timestamp
+        landed_ts: timestamp
+        channel: varchar
+        speaker: varchar
+        text_redacted: varchar
+        payload_hash: varchar
+
+models:
+  wp_memory:
+    +materialized: table

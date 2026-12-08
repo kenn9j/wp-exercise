@@ -2,6 +2,23 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.5.0 — dbt models and end-to-end integration (2026-12-08)
+- `dbt/` (#36): `fct_turn` (keyword intent, Unicode-aware boundaries equal to Python), `fct_conversation` (accumulating, orphans removed), `user_memory`. The default source is the real `raw_turns`, and a build fails loudly without it; CI opts into the fixtures. #36 merged before its close-out commit, so its entry and review record (`docs/reviews/pr36-dbt.md`) land here.
+- `src/pipeline/` (#21): batch load, then line-by-line replay through the same ingest with incremental compaction, dbt build, convergence diff. `just demo` runs it end to end.
+- Contract rule 1: blank lines are ignored on both paths.
+- Verified: 177 tests, 96% coverage; dbt fixtures build PASS=34; `just demo` on seed-42 data: 324 landed, 2 skipped, 4 dead-lettered, dbt real mode PASS=31 WARN=3 (fixture-equality tests only warn in real mode), convergence 10 customers, 0 differences.
+
+## 0.4.0 — Replayer and compaction (2026-12-08)
+- `src/memory/`: `Replayer` source (one line at a time, optional delay); compaction as pure functions: `build_memory` (batch), `apply_turn` (incremental), `build_all` (from raw_turns). Ordered by real `event_ts`, then `turn_id`; last 3 turns verbatim, older turns summarised as intent counts and key facts.
+- Review: fallback reviewer subagent, 6 findings, all addressed (`docs/reviews/pr34-memory.md`).
+- Verified: 80 lane tests; full suite 170; incremental equals batch over 3,000 random property cases (reviewer) and equals dbt on seed-42 data (integration check).
+
+## 0.3.0 — Ingest: validate, redact, dead letter, idempotent sink (2026-12-08)
+- `src/ingest/`: `FileSource`; `ingest_line` and `load` share one path for batch and replay. Results are landed, skipped (exact duplicate), dead_lettered (invalid_json, schema_invalid, turn_id_conflict) or ignored (blank line).
+- Redaction of phone, email, address and account numbers before any write; dates and amounts are kept.
+- Review: fallback reviewer subagent, 8 findings, 7 fixed, 1 nit deferred; Grace, 1 MUST (international phone numbers), fixed; PO Box and IBAN deferred (#42). Record in `docs/reviews/pr33-ingest.md`.
+- Verified: 104 tests, 99% coverage; CI green.
+
 ## 0.2.0 — Synthetic data generator (2026-12-08)
 - `src/datagen/`: seeded, byte-reproducible history (305 lines, 300 valid turns, 10 customers, 30 conversations, six months) and replay (25 lines, 3 storylines) with planted defects listed in `data/defects.json`.
 - `justfile`: `src/` on PYTHONPATH so `just gen` works.

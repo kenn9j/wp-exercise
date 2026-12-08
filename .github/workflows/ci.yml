@@ -3,12 +3,28 @@ on:
   pull_request:
   push:
     branches: [main]
+permissions:
+  contents: read
+
 jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      pull-requests: read   # gitleaks-action lists the PR's commits; it does not comment
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -23,4 +39,5 @@ jobs:
         run: uv run pytest
       - name: dbt build on fixtures
         if: hashFiles('dbt/dbt_project.yml') != ''
-        run: cd dbt && WP_DB=../data/ci.duckdb uv run dbt build --profiles-dir .
+        run: |
+          cd dbt && WP_DB=../data/ci.duckdb uv run dbt build --profiles-dir . --vars '{raw_turns_source: fixtures}'

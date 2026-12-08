@@ -11,7 +11,8 @@ Unknown fields are rejected. `landed_ts` and `intent` are derived by the pipelin
 DDL in `ddl.sql` (`create_all(con)` in `ddl.py`). All timestamps are DuckDB `TIMESTAMP` holding UTC.
 
 ## Rules
-1. **Rejection.** A line that is not JSON -> dead letter `invalid_json`. JSON that fails `TurnEvent` -> `schema_invalid`.
+1. **Blank lines.** An empty or whitespace-only line is ignored (result `ignored`), on both the batch and the replay path; it is not dead-lettered.
+   **Rejection.** A line that is not JSON (or not valid UTF-8) -> dead letter `invalid_json`. JSON that fails `TurnEvent` -> `schema_invalid`.
    `payload_hash` = sha256 hex of the line with surrounding whitespace stripped.
 2. **Duplicates.** Same turn_id with identical payload hash as the landed turn -> skipped silently (idempotent).
    Same turn_id with a different payload -> dead letter `turn_id_conflict`; the first landed turn wins.
