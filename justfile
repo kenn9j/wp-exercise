@@ -38,7 +38,7 @@ gen seed="42":
 
 # End-to-end: generate data, batch load, live replay, dbt models, convergence check
 demo seed="42" delay="0":
-    scripts/demo.sh {{seed}} {{delay}} {{db}}
+    scripts/demo.sh {{quote(seed)}} {{quote(delay)}} {{quote(db)}}
 
 # --- agent context ---
 
@@ -58,21 +58,21 @@ image:
 
 # Refuse to run unless the kind cluster and its context exist
 _kind-guard:
-    scripts/kind-guard.sh {{kind_cluster}}
+    scripts/kind-guard.sh {{quote(kind_cluster)}}
 
 # Load the image into the existing kind cluster
 kind-load: _kind-guard
-    scripts/kind-load.sh {{kind_cluster}} {{image_ref}}
+    scripts/kind-load.sh {{quote(kind_cluster)}} {{quote(image_ref)}}
 
 # Build, load and apply manifests (the kind cluster must already exist)
 kind-up: _kind-guard
     just image
     just kind-load
-    scripts/kind-up.sh {{kind_cluster}}
+    scripts/kind-up.sh {{quote(kind_cluster)}}
 
 # Run the batch job once from the CronJob, wait, print logs
 kind-run: _kind-guard
-    scripts/kind-run.sh {{kind_cluster}}
+    scripts/kind-run.sh {{quote(kind_cluster)}}
 
 # Pods in the wp-memory namespace
 kind-status: _kind-guard

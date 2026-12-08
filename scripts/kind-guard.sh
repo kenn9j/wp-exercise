@@ -8,11 +8,13 @@ set -euo pipefail
 cluster="${1:?usage: kind-guard.sh <cluster>}"
 context="kind-${cluster}"
 
-kind get clusters 2>/dev/null | grep -qx "$cluster" || {
+clusters=$(kind get clusters 2>/dev/null || true)
+grep -qx "$cluster" <<<"$clusters" || {
   echo "kind cluster '$cluster' not found: create it first (these recipes never create clusters)"
   exit 1
 }
-kubectl config get-contexts -o name | grep -qx "$context" || {
+contexts=$(kubectl config get-contexts -o name)
+grep -qx "$context" <<<"$contexts" || {
   echo "context $context missing"
   exit 1
 }
