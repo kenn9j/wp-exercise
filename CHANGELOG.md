@@ -2,6 +2,12 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.6.0 — Monitors as metrics, container and KIND (2026-12-08)
+- `src/monitors/` (#39): timeliness (on historical synthetic data this measures data age, so a breach is expected), freshness, volume landed in a window, validity by reason, uniqueness, completeness. Thresholds come from env, validated at startup. `python -m monitors --once` (exit 2 when evaluation fails) or `--serve` `/metrics` with `wp_monitor_up`. #39 merged before its close-out commit, so its entry and review record (`docs/reviews/pr39-monitors.md`) land here.
+- Container and KIND (#40): `Containerfile` (non-root, pinned base images), `k8s/` (namespace `wp-memory`, PVC, batch CronJob with a lock, replayer Deployment on its own DuckDB file), `just image|kind-up|kind-run|kind-status|kind-down`. The kube context is derived from the kind cluster name, never from the environment. `docs/operations/kind.md`.
+- Review: fallback reviewers and re-reviews, all MUST/SHOULD fixed (`docs/reviews/pr39-monitors.md`, `docs/reviews/pr40-kind.md`).
+- Verified: fresh clone on `kind-linx`: dbt PASS=31 WARN=3 ERROR=0, convergence 10 customers, 0 differences.
+
 ## 0.5.0 — dbt models and end-to-end integration (2026-12-08)
 - `dbt/` (#36): `fct_turn` (keyword intent, Unicode-aware boundaries equal to Python), `fct_conversation` (accumulating, orphans removed), `user_memory`. The default source is the real `raw_turns`, and a build fails loudly without it; CI opts into the fixtures. #36 merged before its close-out commit, so its entry and review record (`docs/reviews/pr36-dbt.md`) land here.
 - `src/pipeline/` (#21): batch load, then line-by-line replay through the same ingest with incremental compaction, dbt build, convergence diff. `just demo` runs it end to end.

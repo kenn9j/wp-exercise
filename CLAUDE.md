@@ -54,13 +54,13 @@ each with a reason and whether it can be deferred.
 
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.5.0. Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.6.0. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.5.0 (`pyproject.toml`) |
+| Version | 0.6.0 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists
@@ -72,8 +72,8 @@ each with a reason and whether it can be deferred.
 | Replayer + compaction (lane C) | Built (#18): `Replayer`, `build_memory`, `apply_turn`, `build_all` | `src/memory/` |
 | Synthetic data | Built (#8): `just gen` writes `data/history.jsonl`, `replay.jsonl`, `defects.json` | `src/datagen/` |
 | Integration, `just demo` | Built (#21): `python -m pipeline`; convergence tests in `src/pipeline/tests/` | `src/pipeline/` |
-| Monitors | Planned, #24 | |
-| Container + KIND | Planned, #25 | |
+| Monitors | Built (#24): `python -m monitors --db <file> --once` or `--serve 9108` | `src/monitors/` |
+| Container + KIND | Built (#25): `just kind-up`, `just kind-run` on an existing kind cluster (default `linx`) | `Containerfile`, `k8s/`, `docs/operations/kind.md` |
 
 ## Key decisions (only those that constrain work outside their own area)
 | Decision | Rule |
