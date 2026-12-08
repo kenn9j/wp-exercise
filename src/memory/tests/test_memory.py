@@ -216,3 +216,12 @@ def test_replayer_passes_whitespace_only_lines_and_utf8(tmp_path):
     p = tmp_path / "r.jsonl"
     p.write_bytes('x\n   \n{"t":"café"}\n'.encode("utf-8"))
     assert list(Replayer(p).lines()) == ["x", "   ", '{"t":"café"}']
+
+
+def test_apply_turn_on_plain_user_memory_without_private_ts():
+    turns = by_customer(load_turns())["C001"]
+    plain = UserMemory(**EXPECTED["C001"])
+    late = next(t for t in turns if t.turn_id == "T008")
+    m = apply_turn(plain, late)  # falls back to parsing the rendered timestamps
+    assert [r.turn_id for r in m.recent_turns] == ["T003", "T004", "T005"]
+    assert m.history_summary.intent_counts["rate"] == 2  # not deduped: already folded, no seen given

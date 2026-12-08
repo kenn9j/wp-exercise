@@ -19,13 +19,12 @@ class Replayer:
         self._sleep = sleep
 
     def lines(self) -> Iterator[str]:
+        """Every line as written, newline removed. Blank or whitespace-only lines pass through
+        (ingest dead-letters them); a file's trailing newline does not make an extra line."""
         first = True
-        with self.path.open() as f:
+        with self.path.open(encoding="utf-8", newline="") as f:
             for raw in f:
-                line = raw.strip()
-                if not line:
-                    continue
                 if not first and self.delay > 0:
                     self._sleep(self.delay)
                 first = False
-                yield line
+                yield raw.rstrip("\r\n")
