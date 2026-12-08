@@ -34,7 +34,7 @@ spec:
                 - |
                   set -e
                   exec 9>/data/batch.lock
-                  flock -n 9 || { echo "batch already running"; exit 0; }
+                  flock -w 900 9 || { echo "batch lock not acquired within 15 min"; exit 1; }
                   [ -f /data/batch/replay.jsonl ] || python -m datagen --seed 42 --out /data/batch
                   rm -f /data/warehouse.duckdb /data/warehouse.duckdb.wal
                   WP_DB=/data/warehouse.duckdb python -m pipeline --db /data/warehouse.duckdb \
