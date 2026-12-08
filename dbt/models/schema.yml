@@ -32,7 +32,11 @@ models:
   - name: fct_conversation
     columns:
       - name: conversation_id
-        data_tests: [unique, not_null]
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: "ref('fct_turn')", field: conversation_id}
       - name: customer_id
         data_tests: [not_null]
       - name: first_turn_ts

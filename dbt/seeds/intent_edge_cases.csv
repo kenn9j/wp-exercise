@@ -1,0 +1,95 @@
+text,expected_intent
+éhardship,other
+hardshipé,other
+balanceé,other
+complaintß,other
+ébalance,other
+ßcomplaint,other
+hardship_,other
+_hardship,other
+hardship2,other
+2hardship,other
+hardship,hardship
+HARDSHIP,hardship
+Hardship.,hardship
+(hardship),hardship
+"hardship,",hardship
+"""balance""",balance
+balance!,balance
+a-balance-b,balance
+my_balance,other
+I lost my job,hardship
+I lost my jobs,other
+lost my job.,hardship
+he lost my job!,hardship
+"you lost my job, sorry",hardship
+lost  my job,other
+lostmy job,other
+I cannot pay this month,hardship
+can not pay,other
+cannot payment,other
+reduced hours at work,hardship
+reduced hoursx,other
+I changed jobs,change_of_circumstances
+changed job,other
+new job offer,change_of_circumstances
+new jobs,other
+I am separated,change_of_circumstances
+separated?,change_of_circumstances
+divorced,other
+divorce.,change_of_circumstances
+new baby!,change_of_circumstances
+newbaby,other
+I moved house,change_of_circumstances
+moved houses,other
+complaint about fees,complaint
+I have a complaint.,complaint
+I am unhappy,complaint
+not happy at all,complaint
+not  happy,other
+unhappy-ish,complaint
+extra payment please,repayment
+extra payments,other
+repayment plan,repayment
+repayments,other
+pay off my loan,repayment
+pay offer,other
+payoff,other
+What is my interest rate?,rate
+interest rates,other
+interestrate,other
+interest  rate,other
+refinance?,refinance
+refinancing,other
+I want to refinance,refinance
+what is my balance,balance
+balances,other
+Balance: 100,balance
+hardship and balance,hardship
+balance and hardship,hardship
+complaint and refinance,complaint
+"Hello, how are you?",other
+Thanks for your help.,other
+Call me on [PHONE].,other
+Email [EMAIL] please,other
+Nothing relevant here,other
+,other
+   ,other
+naïve hardship,hardship
+hardship naïve,hardship
+café balance,balance
+balance café,balance
+日本語 balance,balance
+balance 日本語,balance
+日本語balance,other
+hardship日本語,other
+Straße complaint,complaint
+complaint Straße,complaint
+Ωbalance,other
+balanceΩ,other
+ÉBALANCE,other
+BALANCEÉ,other
+İhardship,hardship
+I lost my job and cannot pay; hardship!,hardship
+new job but extra payment,change_of_circumstances
+"divorce, then refinance",change_of_circumstances

@@ -7,7 +7,7 @@ model-paths: [models]
 test-paths: [tests]
 macro-paths: [macros]
 # Intent rules and fixtures are read from the contract directly; nothing is copied.
-seed-paths: ["../src/contract/seeds", "../src/contract/fixtures"]
+seed-paths: ["../src/contract/seeds", "../src/contract/fixtures", "seeds"]
 target-path: target
 clean-targets: [target, dbt_packages]
 
@@ -19,6 +19,8 @@ vars:
 
 seeds:
   wp_memory:
+    intent_edge_cases:
+      +column_types: {text: varchar, expected_intent: varchar}
     intent_rules:
       +column_types: {priority: integer, intent: varchar, keyword: varchar}
     raw_turns:
