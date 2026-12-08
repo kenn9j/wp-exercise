@@ -343,7 +343,7 @@ def test_no_tables_publishes_no_unlabelled_value_gauges(tmp_path):
     assert "wp_monitor_up 1.0" in body
     assert "wp_freshness_seconds" not in body
     assert "wp_raw_turns_total" not in body
-    assert "wp_dead_letter_total" not in body
+    assert "wp_dead_letter_total{" not in body  # labelled gauge keeps HELP/TYPE lines but no samples
 
 
 def test_scrape_reports_missing_file_as_up_zero_not_exception(tmp_path):
