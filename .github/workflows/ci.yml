@@ -23,4 +23,5 @@ jobs:
         run: uv run pytest
       - name: dbt build on fixtures
         if: hashFiles('dbt/dbt_project.yml') != ''
-        run: cd dbt && WP_DB=../data/ci.duckdb uv run dbt build --profiles-dir . --vars '{raw_turns_source: fixtures}'
+        run: |
+          cd dbt && WP_DB=../data/ci.duckdb uv run dbt build --profiles-dir . --vars '{raw_turns_source: fixtures}'
