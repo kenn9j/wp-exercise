@@ -1,5 +1,17 @@
 # Conversation memory for a home-loan assistant
 
+## Quick start
+Prerequisites: `git` and [uv](https://docs.astral.sh/uv/getting-started/installation/). uv fetches Python 3.11+
+and every dependency (DuckDB, dbt) itself. No accounts or secrets; the network is used only to download packages.
+```
+curl -LsSf https://astral.sh/uv/install.sh | sh      # skip if uv is installed
+git clone https://github.com/kenn9j/wp-exercise.git && cd wp-exercise
+uv tool install rust-just                            # the `just` command runner; or brew install just
+just setup && just demo                              # ends with "convergence: 10 customers, 0 differences"
+```
+No install of `just`: run any recipe as `uvx --from rust-just just <recipe>`, e.g. `uvx --from rust-just just demo`.
+Playback deck: [slides](https://claude.ai/artifact/QAke6tmWW2qcTDHcLxhx7E).
+
 ## Purpose
 A home-loan customer talks to the bank over months, across channels and staff. An assistant helping them needs
 the last few things they said and the few facts from their history that still matter. This slice keeps a
@@ -65,6 +77,7 @@ Production gaps (identity ownership, replay recovery, retention, incident eviden
 ## Documentation
 | Doc | What it covers |
 |---|---|
+| [Playback deck](https://claude.ai/artifact/QAke6tmWW2qcTDHcLxhx7E) | 18 slides: problem, architecture, agents, timeline, demo, reviews, challenges, path to production |
 | [Problem statement](docs/design/problem-statement.md) | Business problem, why it matters in a regulated bank |
 | [Solution design](docs/design/solution-design.md), [sequence diagrams](docs/design/sequence.md) | Data flow, memory compaction, debugging by hand |
 | [AI engineering and prerequisites](docs/design/ai-engineering.md) | How agents built it, the human gate |
