@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.6.0 — Monitors as metrics (2026-12-08)
+- `src/monitors/`: timeliness (lag quantiles; on historical synthetic data this measures data age, so a breach is expected), freshness, volume landed in a window, validity (dead letters by reason), uniqueness and completeness. Thresholds come from env, validated at startup. `python -m monitors --once` (exit 2 when evaluation fails) or `--serve` `/metrics`, with `wp_monitor_up` and `wp_monitor_error`.
+- Review: fallback reviewer (7 findings) and re-review (1 SHOULD), all fixed (`docs/reviews/pr39-monitors.md`).
+- Verified: 150 lane tests, 98% coverage; CI green.
+
 ## 0.5.0 — dbt models and end-to-end integration (2026-12-08)
 - `dbt/` (#36): `fct_turn` (keyword intent, Unicode-aware boundaries equal to Python), `fct_conversation` (accumulating, orphans removed), `user_memory`. The default source is the real `raw_turns`, and a build fails loudly without it; CI opts into the fixtures. #36 merged before its close-out commit, so its entry and review record (`docs/reviews/pr36-dbt.md`) land here.
 - `src/pipeline/` (#21): batch load, then line-by-line replay through the same ingest with incremental compaction, dbt build, convergence diff. `just demo` runs it end to end.
