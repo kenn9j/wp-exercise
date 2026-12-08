@@ -95,18 +95,27 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--history", default="data/history.jsonl")
     p.add_argument("--replay", default="data/replay.jsonl")
     p.add_argument("--delay", type=float, default=0.0, help="seconds between replayed lines")
+    p.add_argument("--force", action="store_true", help="allow replacing a DB file outside data/")
     args = p.parse_args(argv)
 
     db = Path(args.db)
     if db.exists():
-        db.unlink()
+        if "data" not in db.resolve().parent.parts and not args.force:
+            raise SystemExit(f"refusing to replace {db} (outside data/); pass --force")
+        print(f"replacing {db}")
+        for f in (db, Path(f"{db}.wal")):
+            f.unlink(missing_ok=True)
     con = duckdb.connect(str(db))
     result = ingest_and_compact(con, [FileSource(args.history), Replayer(args.replay, delay=args.delay)])
     print("ingest:", dict(sorted(result.counts.items())))
     print("dead_letter:", con.execute("select reason, count(*) from dead_letter group by 1 order by 1").fetchall())
     con.close()
 
-    build = dbt_build(db)
+    try:
+        build = dbt_build(db)
+    except FileNotFoundError:
+        print("dbt not found on PATH: run via `uv run` (or `just demo`)")
+        return 2
     print(build.stdout.strip().splitlines()[-1] if build.stdout else build.stderr)
     if build.returncode:
         print(build.stdout[-3000:], build.stderr[-2000:])
@@ -118,5 +127,6 @@ def main(argv: list[str] | None = None) -> int:
     for d in diffs[:20]:
         print("  ", d)
     sample = con.execute("select customer_id, recent_turns::varchar, history_summary::varchar from user_memory order by customer_id limit 1").fetchone()
-    print("sample user_memory:", json.dumps({"customer_id": sample[0], "recent_turns": json.loads(sample[1]), "history_summary": json.loads(sample[2])}, indent=1)[:1500])
+    if sample:
+        print("sample user_memory:", json.dumps({"customer_id": sample[0], "recent_turns": json.loads(sample[1]), "history_summary": json.loads(sample[2])}, indent=1)[:1500])
     return 1 if diffs else 0

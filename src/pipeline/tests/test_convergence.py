@@ -13,7 +13,11 @@ from memory.compaction import build_all
 from memory.replayer import Replayer
 from pipeline.run import dbt_build, dbt_memories, diff_memories, ingest_and_compact
 
-pytestmark = pytest.mark.skipif(shutil.which("dbt") is None, reason="dbt not on PATH (run via uv)")
+import os
+
+if shutil.which("dbt") is None and os.environ.get("CI"):
+    raise RuntimeError("dbt must be on PATH in CI; the convergence tests may not be skipped")
+needs_dbt = pytest.mark.skipif(shutil.which("dbt") is None, reason="dbt not on PATH (run via uv)")
 
 
 @pytest.fixture(scope="module")
@@ -32,12 +36,14 @@ def run(tmp_path_factory):
     con.close()
 
 
+@needs_dbt
 def test_replay_turn_by_turn_equals_dbt_batch(run):
     _, result, _, dbt = run
     assert len(result.memories) >= 10
     assert diff_memories(result.memories, dbt) == []
 
 
+@needs_dbt
 def test_python_batch_equals_python_incremental(run):
     _, result, batch, _ = run
     assert {c: m.model_dump(mode="json") for c, m in batch.items()} == {
@@ -45,6 +51,7 @@ def test_python_batch_equals_python_incremental(run):
     }
 
 
+@needs_dbt
 def test_shuffled_arrival_converges(run, tmp_path):
     """Same lines in a different arrival order give the same memory (late and out-of-order turns).
 
@@ -73,6 +80,7 @@ def test_shuffled_arrival_converges(run, tmp_path):
     assert diff_memories(py, {c: v for c, v in dbt.items() if c in py}) == []
 
 
+@needs_dbt
 def test_ingest_counts_match_planted_defects(run):
     out, result, _, _ = run
     defects = json.loads((out / "defects.json").read_text())["defects"]
