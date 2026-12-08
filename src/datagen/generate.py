@@ -55,7 +55,7 @@ PII_TEXT = {
     "phone": " You can reach me on 0400 000 123.",
     "email": " My email is jo.test@example.com.",
     "address": " I live at 12 Example Street, Testville.",
-    "account": " My account number is 000-000-0000.",
+    "account": " My bank details are BSB 000-000 account 00000000.",
 }
 
 # Conversation i (0-based) is V{i+1:03d}. 30 conversations over 9 history customers (C010 is replay-only).
@@ -67,7 +67,7 @@ SWITCH_CONV = 11       # V012: chat for 5 turns, then phone, same topic
 QUIET_CONV = 16        # V017, C005: long quiet gap, then one recent turn
 
 LATE_TEXT = "I changed jobs last week and forgot to mention it."
-REUSED_TEXT = "Please check my loan balance after the call."
+REUSED_TEXT = "Thanks for waiting, I have updated the file for you."  # an agent line for an agent slot
 STORY_C001 = (  # replay storyline 1: late change of circumstances, continues V001
     "Following up on my case, I have a new job now.",
     "Thanks for letting me know, I will update your file.",
@@ -90,7 +90,7 @@ STORY_C002 = (  # replay storyline 2: continues C002's history conversation; ind
     "Is there anything else I can help with today?",
 )
 STORY_C010 = (  # replay storyline 3: replay-only customer, new conversation V031
-    "Hello, I am a new customer and want to refinance my loan.",
+    "Hello, I am a new customer and want to refinance my loan. You can reach me on 0400 000 123.",
     "Thanks for calling, I can help with that.",
     "Can you explain the refinance options?",
     "Let me check that for you now.",
@@ -142,7 +142,8 @@ def _history_events(rng: random.Random) -> list[dict[str, Any]]:
                 ts += timedelta(seconds=rng.randint(60, 1200))
             if idx == QUIET_CONV and k == TURNS_PER_CONV - 1:
                 ts = RECENT_TURN
-            speaker = "customer" if k % 2 == 0 else "agent"
+            is_quiet_recent = idx == QUIET_CONV and k == TURNS_PER_CONV - 1
+            speaker = "customer" if k % 2 == 0 or is_quiet_recent else "agent"
             if idx == SWITCH_CONV:
                 channel_now = "chat" if k < 5 else "phone"
             else:
@@ -212,17 +213,20 @@ def _storyline(rng: random.Random, start: datetime, rows: list[dict[str, Any]]) 
 
 
 def _replay_records(rng: random.Random, history: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    c002_first = next(e for e in history if e["customer_id"] == "C002")
     last_c001 = max(e["event_ts"] for e in history if e["customer_id"] == "C001")
+    v001_channel = next(e["channel"] for e in history if e["conversation_id"] == "V001")
+    # S2 continues C002's first conversation; the reused turn_id is one of its agent turns (slot index 3).
+    s2_conv = next(e["conversation_id"] for e in history if e["customer_id"] == "C002")
+    reuse_src = next(e for e in history if e["conversation_id"] == s2_conv and e["speaker"] == "agent")
 
-    s1 = _storyline(rng, HISTORY_END + timedelta(days=1), _rows("V001", "C001", "chat", STORY_C001))
+    s1 = _storyline(rng, HISTORY_END + timedelta(days=1), _rows("V001", "C001", v001_channel, STORY_C001))
     s2 = _storyline(rng, HISTORY_END + timedelta(days=2),
-                    _rows(c002_first["conversation_id"], "C002", c002_first["channel"], STORY_C002))
-    s2[3] = {**c002_first, "text": REUSED_TEXT, "event_ts": s2[3]["event_ts"]}
+                    _rows(s2_conv, "C002", reuse_src["channel"], STORY_C002))
+    s2[3] = {**reuse_src, "text": REUSED_TEXT, "event_ts": s2[3]["event_ts"]}
     s3 = _storyline(rng, HISTORY_END + timedelta(days=3), _rows("V031", "C010", "branch", STORY_C010))
 
     replay = sorted(s1 + s2 + s3, key=lambda r: r["event_ts"])
-    late = _record("V001", "C001", last_c001 - timedelta(days=3), "chat", "customer", LATE_TEXT)
+    late = _record("V001", "C001", last_c001 - timedelta(days=3), v001_channel, "customer", LATE_TEXT)
     replay.insert(len(replay) - 3, late)
 
     n = 0
