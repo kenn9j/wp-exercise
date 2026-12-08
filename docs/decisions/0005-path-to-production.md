@@ -1,6 +1,7 @@
 # 0005 Path to production: what changes for a real warehouse and queue
 
-Status: draft (WP-Builder; for Kenny)
+Status: decided (Kenny, 13:10; drafted by WP-Builder)
+Decided by: Kenny
 Date: 2026-12-08
 
 Context: this slice runs on DuckDB and a replay file, so it fits a fresh clone and a single kind node. A bank deployment changes the edges, not the contract.
