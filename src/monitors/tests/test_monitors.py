@@ -327,6 +327,25 @@ def test_scrape_returns_metrics_for_file_db(tmp_path):
     assert b"wp_monitor_up 1.0" in body
 
 
+def test_freshness_gauge_absent_for_empty_raw_turns(tmp_path):
+    # Skipped freshness must not export a 0.0 that an alert could read as fresh.
+    db = _file_db(tmp_path, with_fixture=False)
+    body = scrape(db, now=NOW).decode()
+    assert "wp_monitor_up 1.0" in body
+    assert "wp_freshness_seconds" not in body
+    assert "wp_raw_turns_total 0.0" in body  # zero rows is a real measured value, so it is exported
+
+
+def test_no_tables_publishes_no_unlabelled_value_gauges(tmp_path):
+    db = str(tmp_path / "bare.duckdb")
+    duckdb.connect(db).close()  # a file with no contract tables
+    body = scrape(db, now=NOW).decode()
+    assert "wp_monitor_up 1.0" in body
+    assert "wp_freshness_seconds" not in body
+    assert "wp_raw_turns_total" not in body
+    assert "wp_dead_letter_total" not in body
+
+
 def test_scrape_reports_missing_file_as_up_zero_not_exception(tmp_path):
     body = scrape(str(tmp_path / "missing.duckdb")).decode()
     assert "wp_monitor_up 0.0" in body
