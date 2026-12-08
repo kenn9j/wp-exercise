@@ -2,6 +2,11 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
+## 0.4.0 — Replayer and compaction (2026-12-08)
+- `src/memory/`: `Replayer` source (one line at a time, optional delay); compaction as pure functions: `build_memory` (batch), `apply_turn` (incremental), `build_all` (from raw_turns). Ordered by real `event_ts`, then `turn_id`; last 3 turns verbatim, older turns summarised as intent counts and key facts.
+- Review: fallback reviewer subagent, 6 findings, all addressed (`docs/reviews/pr34-memory.md`).
+- Verified: 80 lane tests; full suite 170; incremental equals batch over 3,000 random property cases (reviewer) and equals dbt on seed-42 data (integration check).
+
 ## 0.3.0 — Ingest: validate, redact, dead letter, idempotent sink (2026-12-08)
 - `src/ingest/`: `FileSource`; `ingest_line` and `load` share one path for batch and replay. Results are landed, skipped (exact duplicate), dead_lettered (invalid_json, schema_invalid, turn_id_conflict) or ignored (blank line).
 - Redaction of phone, email, address and account numbers before any write; dates and amounts are kept.
