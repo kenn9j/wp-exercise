@@ -1,4 +1,5 @@
-{{ config(materialized='incremental', unique_key='conversation_id', incremental_strategy='delete+insert') }}
+{{ config(materialized='incremental', unique_key='conversation_id', incremental_strategy='delete+insert',
+    post_hook="delete from {{ this }} where conversation_id not in (select conversation_id from {{ ref('fct_turn') }})") }}
 -- Accumulating: rows are replaced only for conversations whose aggregate changed (new turns,
 -- late turns). latest_intent = intent of the last turn by (event_ts, turn_id) (README rules 4, 8).
 with agg as (

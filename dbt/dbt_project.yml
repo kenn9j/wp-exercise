@@ -12,8 +12,8 @@ target-path: target
 clean-targets: [target, dbt_packages]
 
 vars:
-  # auto: use main.raw_turns if it exists, else the contract fixtures. fixtures | real force one.
-  raw_turns_source: auto
+  # real (default): read main.raw_turns, fail loudly if absent. fixtures: contract fixtures (opt-in, CI).
+  raw_turns_source: real
   fact_intents: [change_of_circumstances, complaint, hardship]
   recent_window: 3
 

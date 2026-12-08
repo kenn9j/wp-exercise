@@ -10,7 +10,7 @@ matched as (
         row_number() over (partition by t.turn_id order by r.priority) as rn
     from turns t
     join {{ ref('intent_rules') }} r
-      on regexp_matches(lower(t.text_redacted), '\b' || r.keyword || '\b')
+      on {{ keyword_match('t.text_redacted', 'r.keyword') }}
 )
 select
     t.turn_id,
