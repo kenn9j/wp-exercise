@@ -1,11 +1,19 @@
-# Project commands. `just` lists them.
+# Project commands. `just --list` shows them; multi-line shell lives in scripts/.
 db := env_var_or_default("WP_DB", "data/warehouse.duckdb")
+# The kube context is DERIVED from the kind cluster name, never taken from the environment,
+# so these recipes cannot reach a non-kind cluster.
+kind_cluster := env_var_or_default("KIND_CLUSTER", "linx")
+kube_context := "kind-" + kind_cluster
+image_ref := "localhost/wp-memory:dev"
+export KIND_EXPERIMENTAL_PROVIDER := "podman"
 
 # Packages live under src/ (no build step): make `python -m <pkg>` work for every recipe
 export PYTHONPATH := "src"
 
 default:
     @just --list
+
+# --- setup and test ---
 
 # Install dependencies
 setup:
@@ -15,6 +23,11 @@ setup:
 test:
     uv run pytest
 
+# Everything CI runs
+ci: budget test
+
+# --- data and demo ---
+
 # dbt build (models + tests) against the DuckDB file
 dbt-build:
     cd dbt && WP_DB=../{{db}} uv run dbt build --profiles-dir .
@@ -23,19 +36,48 @@ dbt-build:
 gen seed="42":
     uv run python -m datagen --seed {{seed}} --out data
 
-# Agent context must stay small: AGENTS source <= 8000 bytes, PROJECT_REFERENCE <= 6000, generated AGENTS.md <= 16000
+# End-to-end: generate data, batch load, live replay, dbt models, convergence check
+demo seed="42" delay="0":
+    scripts/demo.sh {{seed}} {{delay}} {{db}}
+
+# --- agent context ---
+
+# Agent context size budgets: AGENTS source <= 8000 bytes, PROJECT_REFERENCE <= 6000, generated AGENTS.md <= 16000
 budget:
-    @test $(wc -c < .ruler/AGENTS.md) -le 8000 || (echo ".ruler/AGENTS.md over 8000 bytes" && exit 1)
-    @test $(wc -c < .ruler/PROJECT_REFERENCE.md) -le 6000 || (echo "PROJECT_REFERENCE over 6000 bytes" && exit 1)
-    @test $(wc -c < AGENTS.md) -le 16000 || (echo "AGENTS.md over 16000 bytes" && exit 1)
+    scripts/budget.sh
 
 # Regenerate AGENTS.md and CLAUDE.md from .ruler/
 ruler-apply:
     ruler apply --config .ruler/ruler.toml
 
-# Everything CI runs
-ci: budget test
+# --- container and kind (never creates clusters; kube context is derived as kind-<cluster>) ---
 
-# End-to-end: batch load, replay, models (wired in PR 5)
-demo:
-    @echo "demo is wired in the integration PR (#21)"
+# Build the container image with podman
+image:
+    podman build -f Containerfile -t {{image_ref}} .
+
+# Refuse to run unless the kind cluster and its context exist
+_kind-guard:
+    scripts/kind-guard.sh {{kind_cluster}}
+
+# Load the image into the existing kind cluster
+kind-load: _kind-guard
+    scripts/kind-load.sh {{kind_cluster}} {{image_ref}}
+
+# Build, load and apply manifests (the kind cluster must already exist)
+kind-up: _kind-guard
+    just image
+    just kind-load
+    scripts/kind-up.sh {{kind_cluster}}
+
+# Run the batch job once from the CronJob, wait, print logs
+kind-run: _kind-guard
+    scripts/kind-run.sh {{kind_cluster}}
+
+# Pods in the wp-memory namespace
+kind-status: _kind-guard
+    kubectl --context {{kube_context}} -n wp-memory get pods
+
+# Remove only the wp-memory namespace
+kind-down: _kind-guard
+    kubectl --context {{kube_context}} delete namespace wp-memory

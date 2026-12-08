@@ -1,25 +1,25 @@
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.2.0. Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.6.1. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.2.0 (`pyproject.toml`) |
+| Version | 0.6.1 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists
 | Area | State | Where |
 |---|---|---|
 | Contract v1 | Built, tested | `src/contract/` (rules in its README) |
-| Ingest (lane A) | Planned, #12 | `src/ingest/` |
-| dbt models (lane B) | Planned, #15 | `dbt/` |
-| Replayer + compaction (lane C) | Planned, #18 | `src/memory/` |
+| Ingest (lane A) | Built (#12): `ingest_line` per line, `load` per source; blank lines ignored | `src/ingest/` |
+| dbt models (lane B) | Built (#15): real source by default; `--vars '{raw_turns_source: fixtures}'` for fixtures | `dbt/` |
+| Replayer + compaction (lane C) | Built (#18): `Replayer`, `build_memory`, `apply_turn`, `build_all` | `src/memory/` |
 | Synthetic data | Built (#8): `just gen` writes `data/history.jsonl`, `replay.jsonl`, `defects.json` | `src/datagen/` |
-| Integration, `just demo` | Planned, #21 | `justfile`, tests |
-| Monitors | Planned, #24 | |
-| Container + KIND | Planned, #25 | |
+| Integration, `just demo` | Built (#21): `python -m pipeline`; convergence tests in `src/pipeline/tests/` | `src/pipeline/` |
+| Monitors | Built (#24): `python -m monitors --db <file> --once` or `--serve 9108` | `src/monitors/` |
+| Container + KIND | Built (#25): `just kind-up`, `just kind-run` on an existing kind cluster (default `linx`) | `Containerfile`, `k8s/`, `docs/operations/kind.md` |
 
 ## Key decisions (only those that constrain work outside their own area)
 | Decision | Rule |
