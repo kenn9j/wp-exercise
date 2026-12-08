@@ -3,7 +3,8 @@
 -- path, JSON type and value (so string-vs-number drift fails), array lengths and object sizes
 -- included. Object key order and whitespace are irrelevant.
 {% if not using_fixtures() %}
-select 1 as skipped where false
+{{ config(severity='warn') }}
+select 'not asserted: raw_turns_source is not fixtures, expected.json comparison skipped' as reason
 {% else %}
 with expected_docs as (
     select e.value->>'customer_id' as customer_id, e.value as d

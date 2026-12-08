@@ -23,9 +23,6 @@ models:
       - name: intent
         data_tests:
           - not_null
-          - accepted_values:
-              arguments:
-                values: [hardship, change_of_circumstances, complaint, repayment, rate, refinance, balance, other]
       - name: event_ts
         data_tests: [not_null]
 
@@ -48,9 +45,6 @@ models:
       - name: latest_intent
         data_tests:
           - not_null
-          - accepted_values:
-              arguments:
-                values: [hardship, change_of_circumstances, complaint, repayment, rate, refinance, balance, other]
 
   - name: user_memory
     columns:

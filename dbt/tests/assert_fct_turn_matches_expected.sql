@@ -2,7 +2,8 @@
 -- Fixture intents per turn must equal src/contract/fixtures/expected.json (fct_turn_intent).
 -- Only meaningful when the models were built from the fixtures (see macro using_fixtures).
 {% if not using_fixtures() %}
-select 1 as skipped where false
+{{ config(severity='warn') }}
+select 'not asserted: raw_turns_source is not fixtures, expected.json comparison skipped' as reason
 {% else %}
 with expected as (
     select e.key as turn_id, e.value->>'$' as intent
