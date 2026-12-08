@@ -36,7 +36,15 @@ orchestrator prompt. No solution code was written before the clock.
 | _lanes filled in as they run; see `.agents/lanes.md`_ | | |
 
 ## Planted defects (test cases)
-Filled in by the data generator (#8).
+`just gen` (seed 42) writes `data/history.jsonl` (305 lines), `data/replay.jsonl` (25 lines) and `data/defects.json`.
+| Defect | Count | Expected handling |
+|---|---|---|
+| Exact duplicate lines | 2 | skipped (idempotent) |
+| Malformed: missing customer_id, bad timestamp, unknown speaker | 1 each | dead letter `schema_invalid` |
+| Out of order in history | 3 swapped adjacent pairs (6 lines out of `event_ts` order) | ordered by `event_ts`, then `turn_id` |
+| Late-arriving replay turn | 1 | placed by `event_ts` |
+| Replay turn reusing a history turn_id with different text | 1 | dead letter `turn_id_conflict` |
+| Fake phone, email, address, account (BSB) in text | each kind at least once, history and replay | `[PHONE]` `[EMAIL]` `[ADDRESS]` `[ACCOUNT]` |
 
 ## Traceability
 | Requirement | Issue | PR | Test |
