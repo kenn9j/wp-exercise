@@ -52,7 +52,7 @@ The memory is identical whether built turn by turn in Python or in batch by dbt 
 | Control | State |
 |---|---|
 | Schema validation, redaction before any write, idempotent ingest | Enforced in code and tests |
-| dbt tests, including one customer per conversation (contract rule 9) | Run in CI on fixtures and in `just demo` on generated data (no negative fixture yet) |
+| dbt tests, including one customer per conversation (contract rule 9) | Run in CI on fixtures and in `just demo`; the negative case is tested (`src/pipeline/tests/test_ownership_rule.py`) |
 | Convergence of Python and dbt memory | Enforced in CI (`src/pipeline/tests/test_convergence.py`) |
 | Secret scan (gitleaks) | **Advisory**: `main` is not branch-protected, so a red scan does not block a merge |
 | Monitors | Report and expose metrics; nothing pages |
@@ -73,8 +73,8 @@ Production gaps (identity ownership, replay recovery, retention, incident eviden
 | [War stories](docs/war-stories.md) | What went wrong during the build and what changed |
 | [Coding references](docs/reference/CODE_QUALITY_GUIDELINES.md) | General, Python, SQL, Bash |
 
-## Pre-clock work
-About 30 minutes of framing with Claude before 10:00: problem statement, architecture, issue plan and the
+## Preparation before the build
+About 30 minutes of framing with Claude before any code: problem statement, architecture, issue plan and the
 orchestrator prompt. No solution code was written before the build started.
 
 ## Agents used

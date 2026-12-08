@@ -9,3 +9,9 @@ Reviewer: separate reviewer subagent (claude-sonnet-5-5) that did not write this
 | 4 | could | No negative test for one customer per conversation; "Enforced" overclaims. | README now says it runs on fixtures and demo data; no negative fixture yet. |
 | 5 | could | Awkward import in the test. | Fixed. |
 | 6 | could | C001 story facts not checked by the reviewer. | Checked by WP-Builder against the demo DB before the first commit (40 history turns, 22 Jan to 12 Jun; H0128 replaced by R0003; R0021 late). |
+
+### Follow-up (Kenny: fix fully, 12:23)
+| # | Response |
+|---|---|
+| 1 | Fully fixed: section renamed "Preparation before the build" ("before any code"); no clock or walkthrough wording remains; the disclosure itself stays. |
+| 4 | Fixed: negative test `src/pipeline/tests/test_ownership_rule.py` runs the dbt test SQL against two customers in one conversation (flagged) and a clean case (passes). |
