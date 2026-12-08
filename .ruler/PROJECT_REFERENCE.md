@@ -1,12 +1,12 @@
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.6.1. Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.7.1. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.6.1 (`pyproject.toml`) |
+| Version | 0.7.1 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists

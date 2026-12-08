@@ -2,10 +2,16 @@
 
 Newest first. One entry per merged PR, written by skill `commit-full`. Unmerged work is headed `Unreleased on <branch>`.
 
-## 0.6.1 — Forward fix for Grace's review of #35 (2026-12-08)
+## 0.7.1 — Forward fixes: Grace's review of #35, late review of #45 (2026-12-08)
 - `data/defects.json`: key `out_of_order_history_turns` renamed `out_of_order_swapped_pairs` (3 swapped adjacent pairs, 6 lines).
-- README planted-defects table; `.gitignore` listed as WP-Builder's file; AGENTS.md rule 8 and decision 0004 (proposed, pending Kenny).
-- Review record: `docs/reviews/pr35-datagen.md` (Grace's review and responses).
+- `.gitignore` listed as WP-Builder's file; AGENTS.md rule 8 and decision 0004 (proposed, pending Kenny). Record: `docs/reviews/pr35-datagen.md`.
+- Scripts (late review of #45): kind-run keeps retrying on a transient kubectl error; kind-guard has no SIGPIPE false negative; kind-load uses `mktemp`; the justfile quotes script arguments. Record: `docs/reviews/pr45-justfile-scripts.md`.
+
+## 0.7.0 — Answers to the independent review; submission docs (2026-12-08)
+- Monitors: a database without `raw_turns`/`dead_letter` breaches `required_tables_missing` instead of reporting ok with every check skipped.
+- Contract rule 9 and a dbt test: a conversation belongs to exactly one customer.
+- README for submission: commands and expected output, the 3 expected dbt warnings, customer and failure stories, enforced vs advisory controls, agents used, Kenny's decisions, traceability. Decision 0005 (draft): path to production and the gaps an incident reviewer would ask about. `docs/war-stories.md`.
+- Verified: 226 tests, 96.8% coverage; dbt fixtures PASS=35; `just demo` convergence 10 customers, 0 differences.
 
 ## 0.6.0 — Monitors as metrics, container and KIND (2026-12-08)
 - `src/monitors/` (#39): timeliness (on historical synthetic data this measures data age, so a breach is expected), freshness, volume landed in a window, validity by reason, uniqueness, completeness. Thresholds come from env, validated at startup. `python -m monitors --once` (exit 2 when evaluation fails) or `--serve` `/metrics` with `wp_monitor_up`. #39 merged before its close-out commit, so its entry and review record (`docs/reviews/pr39-monitors.md`) land here.

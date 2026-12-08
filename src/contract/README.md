@@ -29,6 +29,7 @@ DDL in `ddl.sql` (`create_all(con)` in `ddl.py`). All timestamps are DuckDB `TIM
      `{intent, turn_id, event_ts, text_redacted}`, list sorted by intent.
 7. **Timestamps in JSON** are `YYYY-MM-DDTHH:MM:SSZ` (`fmt_ts`).
 8. **fct_conversation.latest_intent** = intent of the conversation's last turn by rule 4.
+9. **Ownership.** A conversation belongs to exactly one customer. The source system is authoritative for `customer_id`; this slice does not resolve identity. dbt fails the build if one `conversation_id` arrives with two customers (`assert_conversation_has_one_customer`).
 
 ## Fixtures
 `fixtures/turns.jsonl`: 10 hand-checked lines: 8 valid, 1 exact duplicate (T003), 1 missing customer_id (T010).
