@@ -17,7 +17,7 @@ Per-customer conversation memory for a home-loan assistant. Synthetic data only.
 | `dbt/` | Lane B (#15) | fct_turn, fct_conversation, user_memory on DuckDB |
 | `src/memory/` | Lane C (#18) | Replayer source, compaction as pure functions |
 | `src/datagen/` | Generator subagent (#8) | Seeded synthetic history and replay files |
-| `pyproject.toml`, `justfile`, CI, version, `.ruler/`, `CHANGELOG.md` | WP-Builder | Ask, do not edit |
+| `pyproject.toml`, `justfile`, `.gitignore`, CI, version, `.ruler/`, `CHANGELOG.md` | WP-Builder | Ask, do not edit |
 
 Tests live in your own directory (`src/<pkg>/tests/`, `dbt/tests/`).
 
@@ -29,6 +29,7 @@ Tests live in your own directory (`src/<pkg>/tests/`, `dbt/tests/`).
 5. One PR per issue group. Version bump is WP-Builder's last commit on each PR.
 6. No new scope. New ideas go to the board labelled `deferred`.
 7. Every PR body: intent, agent and model used, how verified, what was rejected or corrected.
+8. (Proposed, pending Kenny: decision 0004.) WP-Builder may commit its own files onto a lane branch, never a file inside `src/<pkg>/` or `dbt/`; such commits use scope `integration` or `release`, and the PR body's "Agent and model" and "Rejected or corrected" must say so.
 
 ## Commits, decisions, versioning
 - Mid-work checkpoints: skill `commit-quick` (conventional commit, no bump, no docs).
@@ -54,13 +55,13 @@ each with a reason and whether it can be deferred.
 
 # Project reference (current state only)
 
-> Verified as of 2026-12-08, v0.7.0. Current state only: history goes to `CHANGELOG.md`,
+> Verified as of 2026-12-08, v0.7.1. Current state only: history goes to `CHANGELOG.md`,
 > reasons go to `docs/decisions/`. Keep under 120 lines; replace, do not append.
 
 ## Version
 | Item | Value |
 |---|---|
-| Version | 0.7.0 (`pyproject.toml`) |
+| Version | 0.7.1 (`pyproject.toml`) |
 | Versioning | Semver from 0.1.0. One minor bump per merged PR while < 1.0; patch for fix-only PRs. Bump is the last commit on the PR branch (skill `commit-full`). |
 
 ## What exists
